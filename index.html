@@ -130,6 +130,23 @@
       border-color: var(--mid-green);
       color: var(--base-green);
     }
+    .btn-export {
+      padding: 6px 12px;
+      border: none;
+      background: var(--accent-gold);
+      color: #ffffff;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-export:hover {
+      background: #ab6510;
+    }
 
     /* 분야 선택 바 */
     .major-bar {
@@ -190,6 +207,12 @@
       gap: 8px;
       margin-bottom: 14px;
     }
+    .panel-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .panel-header h2 { font-size: 1.08rem; font-weight: 700; color: var(--base-green); }
     .panel-hint { font-size: 0.82rem; color: var(--muted); }
 
@@ -228,14 +251,14 @@
       justify-content: center;
       text-align: center;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       padding: 10px;
       box-shadow: 0 8px 24px rgba(0, 70, 42, 0.34);
       border: 2px solid rgba(255, 255, 255, 0.25);
       z-index: 10;
     }
     .center-node span {
-      font-size: 0.7rem;
+      font-size: 0.62rem;
       font-weight: 400;
       color: #c7dfd3;
       margin-top: 3px;
@@ -253,7 +276,7 @@
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
-      padding: 8px;
+      padding: 6px;
       user-select: none;
       z-index: 20;
     }
@@ -266,11 +289,19 @@
       box-shadow: 0 0 0 8px rgba(201, 122, 22, 0.24);
       z-index: 35;
     }
+    .skill-bubble .bubble-label {
+      white-space: nowrap;
+      line-height: 1.15;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .skill-bubble .score {
-      font-size: 0.7rem;
+      font-size: 0.44rem;
       font-weight: 500;
       opacity: 0.92;
       margin-top: 2px;
+      white-space: nowrap;
     }
     .connector-line {
       position: absolute;
@@ -808,7 +839,12 @@
       <div class="panel">
         <div class="panel-header">
           <h2>역량별 생기부 예시문장</h2>
-          <span class="panel-hint" id="example-count"></span>
+          <div class="panel-header-right">
+            <span class="panel-hint" id="example-count"></span>
+            <button type="button" class="btn-export" id="export-excel-btn" style="display:none;" onclick="exportFilteredExamplesToExcel()">
+              엑셀 추출
+            </button>
+          </div>
         </div>
         <div id="example-container"></div>
       </div>
@@ -828,10 +864,8 @@
         </button>
 
         <div class="dict-body" id="dict-body">
-          <!-- 위쪽 큰 네모 스크린 -->
           <div class="dict-screen-box" id="dict-screen-box"></div>
 
-          <!-- 아래쪽 스크롤 가능한 소형 버튼 박스 -->
           <div class="dict-scroll-selector-wrap">
             <div class="dict-scroll-caption">
               <span>역량 목록 (가나다순 · 스크롤하여 선택)</span>
@@ -874,7 +908,8 @@
     const SHEET_3_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=903868264&single=true&output=csv";  // 3번 시트: 교과목연관
     const SHEET_4_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1045895782&single=true&output=csv"; // 4번 시트: 활용예시
 
-    const ACCESS_PASS = "ijk37";
+    const ACCESS_PASS_BASE = "ijk37";
+    const ACCESS_PASS_EXPORT = "ijk37!!!";
 
     const AREA_TABS = ["전체", "자율", "진로", "동아리", "교과", "종합의견"];
     const RANK_WEIGHTS = { 1: 10, 2: 8, 3: 5, 4: 3, 5: 1 };
@@ -883,7 +918,9 @@
     let corrRows = [];
     let appendixRows = [];
     let exampleRows = [];
+    let latestFilteredExamples = [];
 
+    let isExportMode = false;
     let isDictOpen = false;
     let isAppendixOpen = false;
     let selectedDictSkill = "";
@@ -939,13 +976,23 @@
       return a;
     }
 
+    function applySessionMode(mode) {
+      isExportMode = (mode === "export");
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      document.getElementById("export-excel-btn").style.display = isExportMode ? "inline-flex" : "none";
+    }
+
     function checkPassword() {
       const input = document.getElementById("pw-input").value.trim();
       const err = document.getElementById("lock-error");
-      if (input === ACCESS_PASS) {
-        sessionStorage.setItem("ijk37_unlocked", "true");
-        document.getElementById("lock-screen").style.display = "none";
-        document.getElementById("app").style.display = "block";
+      if (input === ACCESS_PASS_EXPORT) {
+        sessionStorage.setItem("ijk37_unlocked", "export");
+        applySessionMode("export");
+        initAll();
+      } else if (input === ACCESS_PASS_BASE) {
+        sessionStorage.setItem("ijk37_unlocked", "base");
+        applySessionMode("base");
         initAll();
       } else {
         err.textContent = "비밀번호가 올바르지 않습니다.";
@@ -960,9 +1007,9 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      if (sessionStorage.getItem("ijk37_unlocked") === "true") {
-        document.getElementById("lock-screen").style.display = "none";
-        document.getElementById("app").style.display = "block";
+      const savedMode = sessionStorage.getItem("ijk37_unlocked");
+      if (savedMode === "export" || savedMode === "base") {
+        applySessionMode(savedMode);
         initAll();
       } else {
         document.getElementById("pw-input").focus();
@@ -1092,7 +1139,7 @@
     }
 
     // =========================================================================
-    // [1번 시트] 접이식 <역량 사전> (상단 큰 네모 스크린 + 하단 가나다순 스크롤)
+    // [1번 시트] 접이식 <역량 사전>
     // =========================================================================
     function toggleDictionaryDrawer() {
       isDictOpen = !isDictOpen;
@@ -1272,11 +1319,14 @@
 
         const bubble = document.createElement("div");
         bubble.className = "skill-bubble" + (selectedSkill === item.역량 ? " selected" : "");
+        bubble.dataset.skill = item.역량;
         bubble.style.width = size + "px";
         bubble.style.height = size + "px";
         bubble.style.left = x + "px";
         bubble.style.top = y + "px";
-        bubble.style.fontSize = (norm >= 0.65 ? "0.88rem" : "0.78rem");
+
+        // 기존 폰트(0.78~0.88rem)의 약 60% 수준으로 설정하여 한 줄 가독성 확보
+        const labelFontRem = (norm >= 0.65 ? 0.56 : 0.48);
 
         if (norm >= 0.7) {
           bubble.style.background = "linear-gradient(135deg, #00462a, #0f6845)";
@@ -1289,7 +1339,7 @@
           bubble.style.boxShadow = "0 3px 10px rgba(75, 119, 100, 0.24)";
         }
 
-        bubble.innerHTML = `<div>${item.역량}</div><div class="score">상관도 ${score}</div>`;
+        bubble.innerHTML = `<div class="bubble-label" style="font-size:${labelFontRem}rem;">${item.역량}</div><div class="score">상관도 ${score}</div>`;
         bubble.onclick = () => onSelectSkill(item.역량);
         canvas.appendChild(bubble);
       });
@@ -1301,6 +1351,7 @@
         if (rankedSkills.length > 0) {
           onSelectSkill(rankedSkills[0].역량);
         } else {
+          latestFilteredExamples = [];
           document.getElementById("example-container").innerHTML =
             `<div class="empty-state">해당 분야에 등록된 역량 데이터가 없습니다.</div>`;
         }
@@ -1334,8 +1385,7 @@
 
     function highlightSelectedSkill() {
       document.querySelectorAll(".skill-bubble").forEach(b => {
-        const isMatch = b.firstChild && b.firstChild.textContent === selectedSkill;
-        b.classList.toggle("selected", isMatch);
+        b.classList.toggle("selected", b.dataset.skill === selectedSkill);
       });
       document.querySelectorAll(".mini-skill-btn").forEach(b => {
         b.classList.toggle("selected", b.dataset.skill === selectedSkill);
@@ -1351,7 +1401,7 @@
     }
 
     // =========================================================================
-    // [4번 시트] 역량 태그 기반 예시문장 필터링 (영역 + 과목 필터 포함)
+    // [4번 시트] 역량 태그 기반 예시문장 필터링 + 엑셀 추출
     // =========================================================================
     function renderExamplesPanel() {
       const container = document.getElementById("example-container");
@@ -1377,6 +1427,7 @@
         ? areaFiltered.filter(e => e.과목 === selectedSubject)
         : areaFiltered;
 
+      latestFilteredExamples = finalFiltered;
       countEl.textContent = `총 ${finalFiltered.length}건`;
 
       const areaOptionsHtml = AREA_TABS.map(tab =>
@@ -1441,6 +1492,91 @@
         </div>
         ${listHtml}
       `;
+    }
+
+    function escapeHtmlForExcel(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function exportFilteredExamplesToExcel() {
+      if (!isExportMode) return;
+
+      const rowsToExport = latestFilteredExamples || [];
+      const headers = ["진로/분야", "선택 역량", "영역", "과목", "예시문장", "연결 역량 태그"];
+
+      const bodyRowsHtml = rowsToExport.length > 0
+        ? rowsToExport.map(item => `
+            <tr>
+              <td>${escapeHtmlForExcel(currentMajor || "-")}</td>
+              <td>${escapeHtmlForExcel(selectedSkill || "-")}</td>
+              <td>${escapeHtmlForExcel(item.영역 || "-")}</td>
+              <td>${escapeHtmlForExcel(item.과목 || "-")}</td>
+              <td>${escapeHtmlForExcel(item.예시문장 || "")}</td>
+              <td>${escapeHtmlForExcel((item.tags || []).join(", "))}</td>
+            </tr>
+          `).join("")
+        : `
+            <tr>
+              <td>${escapeHtmlForExcel(currentMajor || "-")}</td>
+              <td>${escapeHtmlForExcel(selectedSkill || "-")}</td>
+              <td>${escapeHtmlForExcel(selectedArea || "전체")}</td>
+              <td>${escapeHtmlForExcel(selectedSubject || "전체 과목")}</td>
+              <td>필터링된 예시문장이 없습니다.</td>
+              <td>-</td>
+            </tr>
+          `;
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+          <x:Name>생기부_예시문장</x:Name>
+          <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+          </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+          <style>
+            table { border-collapse: collapse; width: 100%; font-family: 'Malgun Gothic', sans-serif; font-size: 10pt; }
+            th { background-color: #00462a; color: #ffffff; font-weight: bold; border: 1px solid #8fa89b; padding: 8px; text-align: center; }
+            td { border: 1px solid #c8d6cf; padding: 7px; vertical-align: top; mso-number-format:\@; }
+          </style>
+        </head>
+        <body>
+          <table>
+            <thead>
+              <tr>${headers.map(h => `<th>${escapeHtmlForExcel(h)}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              ${bodyRowsHtml}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + excelHtml], {
+        type: "application/vnd.ms-excel;charset=utf-8;"
+      });
+
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+      const safeSkill = (selectedSkill || "전체").replace(/[\\/:*?"<>|]/g, "_");
+      const filename = `생기부_예시문장_${safeSkill}_${stamp}.xls`;
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function onChangeArea(newArea) {

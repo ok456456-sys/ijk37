@@ -528,6 +528,14 @@
       background: #ffffff;
     }
     .example-card:hover { border-color: var(--sage-green); }
+    .card-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
     .subject-tag {
       display: inline-block;
       font-size: 0.78rem;
@@ -536,7 +544,26 @@
       border-radius: 6px;
       background: var(--tint-green);
       color: var(--base-green);
-      margin-bottom: 8px;
+    }
+    .tag-chip-list {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .skill-tag-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f4f7f5;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .skill-tag-pill.matched {
+      background: var(--accent-gold-bg);
+      color: #9a5808;
+      border-color: #f3c88b;
+      font-weight: 700;
     }
     .example-text {
       font-size: 0.94rem;
@@ -688,7 +715,7 @@
     <header>
       <div class="title-area">
         <h1>&lt;분야별 핵심역량&gt; 탐색기</h1>
-        <p>분야를 선택해 상위 4개 핵심역량 시각화 및 역량별 생기부 우수 예문을 확인하세요.</p>
+        <p>분야를 선택해 상위 4개 핵심역량 시각화 및 역량 태그 기반 생기부 예문을 확인하세요.</p>
       </div>
       <div class="header-actions">
         <span class="badge-status" id="data-source-badge">시트 불러오는 중...</span>
@@ -749,14 +776,13 @@
     const SHEET_1_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=0&single=true&output=csv";          // 1번 시트: 역량사전
     const SHEET_2_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1596879350&single=true&output=csv"; // 2번 시트: 상관도
     const SHEET_3_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=903868264&single=true&output=csv";  // 3번 시트: 교과목연관
-    const SHEET_4_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1045895782&single=true&output=csv"; // 4번 시트: 활용예시
+    const SHEET_4_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1045895782&single=true&output=csv"; // 4번 시트: 활용예시 (영역 | 과목 | 예시문장 | 역량태그)
 
     const ACCESS_PASS = "ijk37";
 
     const AREA_TABS = ["전체", "자율", "진로", "동아리", "교과", "종합의견"];
     const RANK_WEIGHTS = { 1: 10, 2: 8, 3: 5, 4: 3, 5: 1 };
 
-    // 상태 변수 (초기 빈 배열 유지 — 데이터 없을 때는 비워둠)
     let dictItems = [];
     let corrRows = [];
     let appendixRows = [];
@@ -783,11 +809,27 @@
       return url;
     }
 
-    function getCell(row, keyName) {
+    function getCell(row, keyName, fallbackIndex = null) {
       if (!row) return "";
+      const normalizeStr = (s) => String(s || "").replace(/\s+/g, "").trim();
       if (row[keyName] !== undefined) return String(row[keyName]).trim();
-      const foundKey = Object.keys(row).find(k => k.trim() === keyName);
-      return foundKey ? String(row[foundKey]).trim() : "";
+      const targetNorm = normalizeStr(keyName);
+      const foundKey = Object.keys(row).find(k => normalizeStr(k) === targetNorm);
+      if (foundKey) return String(row[foundKey]).trim();
+      if (typeof fallbackIndex === "number") {
+        const keys = Object.keys(row);
+        if (keys[fallbackIndex] !== undefined) return String(row[keys[fallbackIndex]] || "").trim();
+      }
+      return "";
+    }
+
+    // 4열 태그 문자열("분석력, 문제해결력 / 공동체 정신")을 개별 역량 태그 배열로 분리
+    function parseSkillTags(rawTags) {
+      if (!rawTags) return [];
+      return String(rawTags)
+        .split(/[,/;|·\n]+/)
+        .map(t => t.replace(/^#/, "").trim())
+        .filter(Boolean);
     }
 
     function normalizeArea(rawArea) {
@@ -863,7 +905,7 @@
           fetchCSV(SHEET_4_URL)
         ]);
 
-        // 1번 시트: 역량사전 (순번, 역량명, 정의, 다의어, 주의점, 용례)
+        // 1번 시트: 역량사전
         dictItems = (s1 || []).map((r, idx) => ({
           순번: parseInt(getCell(r, "순번").replace(/[^0-9]/g, ""), 10) || (idx + 1),
           역량명: getCell(r, "역량명") || getCell(r, "역량"),
@@ -873,7 +915,7 @@
           용례: getCell(r, "용례")
         })).filter(d => d.역량명).sort((a, b) => a.순번 - b.순번);
 
-        // 2번 시트: 상관도 (분야, 순위, 역량, 상관계수, 비고)
+        // 2번 시트: 상관도
         corrRows = (s2 || []).map(r => {
           const rankNum = parseInt(getCell(r, "순위").replace(/[^0-9]/g, ""), 10) || null;
           const rawCoeff = parseFloat(getCell(r, "상관계수"));
@@ -886,30 +928,50 @@
           };
         }).filter(d => d.분야 && d.역량);
 
-        // 3번 시트: 교과목연관 (교과목, 연관역량, 관찰·지도 예시상황)
-        appendixRows = (s3 || []).map(r => ({
-          교과목: getCell(r, "교과목"),
-          연관역량: getCell(r, "연관역량") || getCell(r, "역량"),
-          예시상황: getCell(r, "관찰·지도 예시상황") || getCell(r, "예시상황") || getCell(r, "상황")
-        })).filter(d => d.교과목 && d.연관역량);
+        // 3번 시트: 교과목연관
+        appendixRows = (s3 || []).map(r => {
+          const situationVal =
+            getCell(r, "관칠 및 지도 예시상황") ||
+            getCell(r, "관찰 및 지도 예시상황") ||
+            getCell(r, "관찰·지도 예시상황") ||
+            getCell(r, "관찰지도 예시상황") ||
+            getCell(r, "예시상황") ||
+            getCell(r, "상황") ||
+            getCell(r, "", 2);
 
-        // 4번 시트: 활용예시 (역량, 영역, 교과목, 예시문장) — 아직 비어있어도 정상 처리
+          return {
+            교과목: getCell(r, "교과목", 0),
+            연관역량: getCell(r, "연관역량") || getCell(r, "역량") || getCell(r, "", 1),
+            예시상황: situationVal
+          };
+        }).filter(d => d.교과목 && d.연관역량);
+
+        // 4번 시트: 활용예시 (1열 영역 | 2열 과목 | 3열 예시문장 | 4열 역량태그)
         exampleRows = (s4 || []).map(r => {
-          const rawArea = getCell(r, "영역");
+          const rawArea = getCell(r, "영역", 0);
           let area = normalizeArea(rawArea);
-          let subject = getCell(r, "교과목");
+          let subject = getCell(r, "과목") || getCell(r, "교과목") || getCell(r, "", 1);
+          const sentence = getCell(r, "예시문장") || getCell(r, "예문") || getCell(r, "", 2);
+          const rawTags =
+            getCell(r, "역량") ||
+            getCell(r, "역량태그") ||
+            getCell(r, "관련역량") ||
+            getCell(r, "태그") ||
+            getCell(r, "", 3);
+
           const parenMatch = rawArea.match(/^([^\(]+)\(([^\)]+)\)$/);
           if (parenMatch) {
             area = normalizeArea(parenMatch[1]);
             if (!subject) subject = parenMatch[2].trim();
           }
+
           return {
-            역량: getCell(r, "역량"),
             영역: area,
-            교과목: subject,
-            예시문장: getCell(r, "예시문장")
+            과목: subject,
+            예시문장: sentence,
+            tags: parseSkillTags(rawTags)
           };
-        }).filter(d => d.역량 && d.예시문장);
+        }).filter(d => d.예시문장 && d.tags.length > 0);
 
         badge.textContent = `시트 연동 완료 (사전 ${dictItems.length} · 분야행 ${corrRows.length} · 예문 ${exampleRows.length})`;
         badge.style.background = "#d2e6dc";
@@ -932,7 +994,7 @@
     }
 
     // =========================================================================
-    // [1번 시트] 접이식 <역량 사전> (4열 배치, 왼쪽->오른쪽, 위->아래)
+    // [1번 시트] 접이식 <역량 사전>
     // =========================================================================
     function toggleDictionaryDrawer() {
       isDictOpen = !isDictOpen;
@@ -1126,7 +1188,6 @@
         bubble.style.top = y + "px";
         bubble.style.fontSize = (norm >= 0.65 ? "0.88rem" : "0.78rem");
 
-        // Pantone 336 C 조화 그린 그라데이션
         if (norm >= 0.7) {
           bubble.style.background = "linear-gradient(135deg, #00462a, #0f6845)";
           bubble.style.boxShadow = "0 6px 18px rgba(0, 70, 42, 0.36)";
@@ -1200,13 +1261,14 @@
     }
 
     // =========================================================================
-    // [4번 시트] 역량 클릭 시 예시문장 (없으면 깔끔하게 빈 상태로 표시)
+    // [4번 시트] 역량 태그 기반 예시문장 필터링 (영역 + 과목 필터 포함)
     // =========================================================================
     function renderExamplesPanel() {
       const container = document.getElementById("example-container");
       const countEl = document.getElementById("example-count");
 
-      const skillExamples = exampleRows.filter(e => e.역량 === selectedSkill);
+      // 4열 태그 배열에 선택된 역량이 포함된 문장 모두 추출
+      const skillExamples = exampleRows.filter(e => e.tags.includes(selectedSkill));
 
       const areaFiltered = selectedArea === "전체"
         ? skillExamples
@@ -1214,8 +1276,8 @@
 
       const subjectCandidates = [...new Set(
         skillExamples
-          .filter(e => e.영역 === "교과" && e.교과목)
-          .map(e => e.교과목)
+          .filter(e => e.영역 === "교과" && e.과목)
+          .map(e => e.과목)
       )];
 
       if (selectedArea === "교과" && selectedSubject !== "전체 과목" && !subjectCandidates.includes(selectedSubject)) {
@@ -1223,7 +1285,7 @@
       }
 
       const finalFiltered = (selectedArea === "교과" && selectedSubject !== "전체 과목")
-        ? areaFiltered.filter(e => e.교과목 === selectedSubject)
+        ? areaFiltered.filter(e => e.과목 === selectedSubject)
         : areaFiltered;
 
       countEl.textContent = `총 ${finalFiltered.length}건`;
@@ -1260,12 +1322,20 @@
         listHtml = `
           <div class="example-list">
             ${finalFiltered.map(item => {
-              const tagLabel = (item.영역 === "교과" && item.교과목)
-                ? `${item.영역} · ${item.교과목}`
+              const tagLabel = (item.영역 === "교과" && item.과목)
+                ? `${item.영역} · ${item.과목}`
                 : item.영역;
+
+              const chipsHtml = item.tags.map(t =>
+                `<span class="skill-tag-pill ${t === selectedSkill ? "matched" : ""}">#${t}</span>`
+              ).join("");
+
               return `
                 <div class="example-card">
-                  <span class="subject-tag">${tagLabel}</span>
+                  <div class="card-meta-row">
+                    <span class="subject-tag">${tagLabel}</span>
+                    <div class="tag-chip-list">${chipsHtml}</div>
+                  </div>
                   <div class="example-text">${item.예시문장}</div>
                 </div>
               `;
@@ -1277,8 +1347,8 @@
       container.innerHTML = `
         ${filterBarHtml}
         <div class="example-header-box">
-          <h3>[${selectedSkill}] 생기부 활용 예시문장</h3>
-          <p>영역(교과 선택 시 세부 교과목)별로 등록된 문장을 조회합니다.</p>
+          <h3>[${selectedSkill}] 태그 포함 생기부 예시문장</h3>
+          <p>역량 태그가 달린 문장이 중복 입력 없이 함께 조회됩니다.</p>
         </div>
         ${listHtml}
       `;

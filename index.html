@@ -290,14 +290,12 @@
       z-index: 35;
     }
     .skill-bubble .bubble-label {
-      white-space: nowrap;
-      line-height: 1.15;
+      line-height: 1.2;
       max-width: 92%;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: keep-all;
     }
     .skill-bubble .score {
-      font-size: 0.44rem;
+      font-size: 0.7rem;
       font-weight: 500;
       opacity: 0.92;
       margin-top: 2px;
@@ -1325,9 +1323,6 @@
         bubble.style.left = x + "px";
         bubble.style.top = y + "px";
 
-        // 기존 폰트(0.78~0.88rem)의 약 60% 수준으로 설정하여 한 줄 가독성 확보
-        const labelFontRem = (norm >= 0.65 ? 0.56 : 0.48);
-
         if (norm >= 0.7) {
           bubble.style.background = "linear-gradient(135deg, #00462a, #0f6845)";
           bubble.style.boxShadow = "0 6px 18px rgba(0, 70, 42, 0.36)";
@@ -1339,7 +1334,8 @@
           bubble.style.boxShadow = "0 3px 10px rgba(75, 119, 100, 0.24)";
         }
 
-        bubble.innerHTML = `<div class="bubble-label" style="font-size:${labelFontRem}rem;">${item.역량}</div><div class="score">상관도 ${score}</div>`;
+       bubble.style.fontSize = (norm >= 0.65 ? "0.88rem" : "0.78rem");
+        bubble.innerHTML = `<div class="bubble-label">${item.역량}</div><div class="score">상관도 ${score}</div>`;
         bubble.onclick = () => onSelectSkill(item.역량);
         canvas.appendChild(bubble);
       });

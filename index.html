@@ -143,67 +143,23 @@
 
     .dict-body {
       display: none;
-      padding: 16px 18px 20px;
+      padding: 16px 18px 18px;
       border-top: 1px solid var(--border);
       background: #ffffff;
     }
     .dict-body.open { display: block; }
 
-    /* 역량 사전 4열 그리드 */
-    .dict-grid-4col {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (max-width: 900px) {
-      .dict-grid-4col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 520px) {
-      .dict-grid-4col { grid-template-columns: 1fr; }
-    }
-    .dict-term-btn {
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: #f8fbf9;
-      color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.15s;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .dict-term-btn:hover {
-      border-color: var(--mid-green);
-      background: var(--tint-green);
-      color: var(--base-green);
-    }
-    .dict-term-btn.active {
-      background: var(--base-green);
-      border-color: var(--base-green);
-      color: #ffffff;
-    }
-    .dict-num {
-      font-size: 0.74rem;
-      opacity: 0.75;
-      font-weight: 600;
-    }
-
-    /* 선택된 역량 사전 상세 카드 */
-    .dict-detail-card {
-      margin-top: 14px;
-      padding: 16px 18px;
+    /* 사전 오픈 시 상단 큰 네모 스크린 */
+    .dict-screen-box {
+      min-height: 210px;
+      padding: 18px 20px;
       border-radius: 12px;
       background: #f7faf8;
-      border: 1px solid var(--tint-green-strong);
-      display: none;
+      border: 1.5px solid var(--tint-green-strong);
+      margin-bottom: 14px;
     }
-    .dict-detail-card.show { display: block; }
     .dict-detail-title {
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       font-weight: 800;
       color: var(--base-green);
       margin-bottom: 12px;
@@ -212,8 +168,8 @@
     }
     .dict-item-row {
       margin-bottom: 10px;
-      font-size: 0.9rem;
-      line-height: 1.6;
+      font-size: 0.92rem;
+      line-height: 1.62;
     }
     .dict-item-row:last-child { margin-bottom: 0; }
     .dict-item-label {
@@ -224,11 +180,79 @@
       padding: 1px 8px;
       border-radius: 5px;
       font-size: 0.8rem;
-      margin-right: 6px;
+      margin-right: 7px;
     }
     .dict-caution-label {
       background: var(--accent-gold-bg);
       color: #9a5808;
+    }
+
+    /* 스크린 아래 스크롤 가능한 소형 역량 버튼 영역 */
+    .dict-scroll-selector-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafcfb;
+      padding: 10px;
+    }
+    .dict-scroll-caption {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dict-scroll-box {
+      max-height: 196px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .dict-grid-4col {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (max-width: 900px) {
+      .dict-grid-4col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .dict-grid-4col { grid-template-columns: 1fr; }
+    }
+    .dict-term-btn {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dict-term-btn:hover {
+      border-color: var(--mid-green);
+      background: var(--tint-green);
+      color: var(--base-green);
+    }
+    .dict-term-btn.active {
+      background: var(--base-green);
+      border-color: var(--base-green);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .dict-num {
+      font-size: 0.72rem;
+      opacity: 0.72;
+      font-weight: 600;
+      flex-shrink: 0;
     }
 
     /* 헤더 */
@@ -306,7 +330,7 @@
       grid-template-columns: 1.1fr 0.9fr;
       gap: 20px;
       align-items: start;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     @media (max-width: 960px) {
       .main-grid { grid-template-columns: 1fr; }
@@ -581,37 +605,67 @@
       border: 1px dashed var(--border);
     }
 
-    /* 최하단 Appendix: 교과목별 연관역량 */
+    /* 최하단 여닫기형 Appendix: 교과목별 연관역량 */
     .appendix-section {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 24px;
-      box-shadow: 0 2px 8px rgba(0, 70, 42, 0.04);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 70, 42, 0.05);
+    }
+    .appendix-toggle-bar {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      background: #e7f1ec;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--base-green);
+      transition: background 0.15s;
+    }
+    .appendix-toggle-bar:hover { background: var(--tint-green-strong); }
+    .appendix-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--base-green);
     }
     .appendix-badge {
       display: inline-block;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      padding: 3px 9px;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
       border-radius: 6px;
-      background: var(--tint-green-strong);
+      background: var(--base-green);
+      color: #ffffff;
+    }
+    .appendix-chevron {
+      font-size: 0.95rem;
       color: var(--base-green);
-      margin-bottom: 6px;
+      transition: transform 0.2s ease;
+      padding: 2px 6px;
     }
-    .appendix-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+    .appendix-chevron.open { transform: rotate(180deg); }
+
+    .appendix-body {
+      display: none;
+      padding: 18px 20px 22px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
     }
-    .appendix-header h2 { font-size: 1.15rem; font-weight: 700; color: var(--base-green); }
-    .appendix-header p { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+    .appendix-body.open { display: block; }
+
+    .appendix-subdesc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
     .subject-pills {
       display: flex;
       flex-wrap: wrap;
@@ -696,19 +750,30 @@
   <!-- 메인 화면 -->
   <div id="app">
 
-    <!-- [1번 시트] 최상단 얇고 긴 접이식 <역량 사전> 스트립 -->
+    <!-- [1번 시트] 최상단 접이식 <역량 사전> -->
     <section class="dict-drawer-wrapper" aria-label="역량 사전">
       <button type="button" class="dict-strip" onclick="toggleDictionaryDrawer()">
         <span class="dict-strip-left">
           <span>&lt;역량 사전&gt;</span>
-          <span class="dict-pill">4열 목차 · 클릭 열람</span>
+          <span class="dict-pill" id="dict-count-pill">스크린 + 스크롤 선택</span>
         </span>
         <span class="dict-chevron" id="dict-chevron" title="펼치기/접기">▾</span>
       </button>
 
       <div class="dict-body" id="dict-body">
-        <div class="dict-grid-4col" id="dict-term-buttons"></div>
-        <div class="dict-detail-card" id="dict-detail-card"></div>
+        <!-- 위쪽 큰 네모 스크린 -->
+        <div class="dict-screen-box" id="dict-screen-box"></div>
+
+        <!-- 아래쪽 스크롤 가능한 소형 버튼 박스 -->
+        <div class="dict-scroll-selector-wrap">
+          <div class="dict-scroll-caption">
+            <span>역량 목록 (스크롤하여 선택)</span>
+            <span id="dict-total-label"></span>
+          </div>
+          <div class="dict-scroll-box">
+            <div class="dict-grid-4col" id="dict-term-buttons"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -754,17 +819,21 @@
       </div>
     </div>
 
-    <!-- [3번 시트] 최하단 Appendix: 교과목별 연관역량 -->
+    <!-- [3번 시트] 최하단 여닫기형 Appendix: 교과목별 연관역량 -->
     <section class="appendix-section" id="appendix-section">
-      <div class="appendix-header">
-        <div>
+      <button type="button" class="appendix-toggle-bar" onclick="toggleAppendixDrawer()">
+        <span class="appendix-toggle-left">
           <span class="appendix-badge">APPENDIX</span>
-          <h2>교과목별 연관역량</h2>
-          <p>교과목에서 관찰하거나 지도하기 좋은 역량 요소와 예시 상황을 살펴보세요.</p>
-        </div>
+          <span>교과목별 연관역량</span>
+        </span>
+        <span class="appendix-chevron" id="appendix-chevron" title="펼치기/접기">▾</span>
+      </button>
+
+      <div class="appendix-body" id="appendix-body">
+        <p class="appendix-subdesc">교과목에서 관찰하거나 지도하기 좋은 역량 요소와 예시 상황을 살펴보세요.</p>
+        <div class="subject-pills" id="appendix-subject-pills"></div>
+        <div class="appendix-cards" id="appendix-cards"></div>
       </div>
-      <div class="subject-pills" id="appendix-subject-pills"></div>
-      <div class="appendix-cards" id="appendix-cards"></div>
     </section>
 
   </div>
@@ -776,7 +845,7 @@
     const SHEET_1_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=0&single=true&output=csv";          // 1번 시트: 역량사전
     const SHEET_2_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1596879350&single=true&output=csv"; // 2번 시트: 상관도
     const SHEET_3_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=903868264&single=true&output=csv";  // 3번 시트: 교과목연관
-    const SHEET_4_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1045895782&single=true&output=csv"; // 4번 시트: 활용예시 (영역 | 과목 | 예시문장 | 역량태그)
+    const SHEET_4_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1045895782&single=true&output=csv"; // 4번 시트: 활용예시
 
     const ACCESS_PASS = "ijk37";
 
@@ -789,6 +858,7 @@
     let exampleRows = [];
 
     let isDictOpen = false;
+    let isAppendixOpen = false;
     let selectedDictSkill = "";
     let currentMajor = "";
     let selectedSkill = "";
@@ -823,7 +893,6 @@
       return "";
     }
 
-    // 4열 태그 문자열("분석력, 문제해결력 / 공동체 정신")을 개별 역량 태그 배열로 분리
     function parseSkillTags(rawTags) {
       if (!rawTags) return [];
       return String(rawTags)
@@ -946,7 +1015,7 @@
           };
         }).filter(d => d.교과목 && d.연관역량);
 
-        // 4번 시트: 활용예시 (1열 영역 | 2열 과목 | 3열 예시문장 | 4열 역량태그)
+        // 4번 시트: 활용예시
         exampleRows = (s4 || []).map(r => {
           const rawArea = getCell(r, "영역", 0);
           let area = normalizeArea(rawArea);
@@ -988,68 +1057,60 @@
     }
 
     function renderAllSections() {
-      renderDictionaryGrid();
+      renderDictionaryPanel();
       renderMajorButtons();
       renderAppendix();
     }
 
     // =========================================================================
-    // [1번 시트] 접이식 <역량 사전>
+    // [1번 시트] 접이식 <역량 사전> (상단 큰 네모 스크린 + 하단 스크롤 소형 버튼)
     // =========================================================================
     function toggleDictionaryDrawer() {
       isDictOpen = !isDictOpen;
       document.getElementById("dict-body").classList.toggle("open", isDictOpen);
       document.getElementById("dict-chevron").classList.toggle("open", isDictOpen);
+      if (isDictOpen) {
+        renderDictionaryPanel();
+      }
     }
 
-    function renderDictionaryGrid() {
+    function renderDictionaryPanel() {
+      const totalLabel = document.getElementById("dict-total-label");
       const container = document.getElementById("dict-term-buttons");
+      const screenBox = document.getElementById("dict-screen-box");
+
+      totalLabel.textContent = `총 ${dictItems.length}개 역량`;
       container.innerHTML = "";
 
       if (dictItems.length === 0) {
-        container.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); font-size:0.88rem; padding:8px 0;">등록된 역량 사전 항목이 없습니다.</div>`;
+        screenBox.innerHTML = `<div style="color:var(--muted); font-size:0.9rem;">등록된 역량 사전 항목이 없습니다.</div>`;
         return;
+      }
+
+      if (!selectedDictSkill || !dictItems.some(d => d.역량명 === selectedDictSkill)) {
+        selectedDictSkill = dictItems[0].역량명;
       }
 
       dictItems.forEach((item, index) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "dict-term-btn" + (selectedDictSkill === item.역량명 ? " active" : "");
+        btn.title = `${index + 1}. ${item.역량명}`;
         btn.innerHTML = `<span class="dict-num">${String(index + 1).padStart(2, "0")}</span><span>${item.역량명}</span>`;
-        btn.onclick = () => selectDictionaryItem(item.역량명);
+        btn.onclick = () => {
+          selectedDictSkill = item.역량명;
+          renderDictionaryPanel();
+        };
         container.appendChild(btn);
       });
 
-      if (selectedDictSkill) {
-        const matched = dictItems.find(d => d.역량명 === selectedDictSkill);
-        if (matched) renderDictionaryDetail(matched);
-      }
-    }
-
-    function selectDictionaryItem(skillName) {
-      selectedDictSkill = (selectedDictSkill === skillName) ? "" : skillName;
-      renderDictionaryGrid();
-
-      const detailCard = document.getElementById("dict-detail-card");
-      if (!selectedDictSkill) {
-        detailCard.classList.remove("show");
-        detailCard.innerHTML = "";
-        return;
-      }
-
-      const item = dictItems.find(d => d.역량명 === selectedDictSkill);
-      if (item) renderDictionaryDetail(item);
-    }
-
-    function renderDictionaryDetail(item) {
-      const detailCard = document.getElementById("dict-detail-card");
-      detailCard.classList.add("show");
-      detailCard.innerHTML = `
-        <div class="dict-detail-title">(1) 역량명: ${item.역량명}</div>
-        <div class="dict-item-row"><span class="dict-item-label">(2) 정의</span>${item.정의 || "-"}</div>
-        <div class="dict-item-row"><span class="dict-item-label">(3) 다의어</span>${item.다의어 || "-"}</div>
-        <div class="dict-item-row"><span class="dict-item-label dict-caution-label">(4) 주의점</span>${item.주의점 || "-"}</div>
-        <div class="dict-item-row"><span class="dict-item-label">(5) 용례</span>${item.용례 || "-"}</div>
+      const currentItem = dictItems.find(d => d.역량명 === selectedDictSkill) || dictItems[0];
+      screenBox.innerHTML = `
+        <div class="dict-detail-title">(1) 역량명: ${currentItem.역량명}</div>
+        <div class="dict-item-row"><span class="dict-item-label">(2) 정의</span>${currentItem.정의 || "-"}</div>
+        <div class="dict-item-row"><span class="dict-item-label">(3) 다의어</span>${currentItem.다의어 || "-"}</div>
+        <div class="dict-item-row"><span class="dict-item-label dict-caution-label">(4) 주의점</span>${currentItem.주의점 || "-"}</div>
+        <div class="dict-item-row"><span class="dict-item-label">(5) 용례</span>${currentItem.용례 || "-"}</div>
       `;
     }
 
@@ -1267,7 +1328,6 @@
       const container = document.getElementById("example-container");
       const countEl = document.getElementById("example-count");
 
-      // 4열 태그 배열에 선택된 역량이 포함된 문장 모두 추출
       const skillExamples = exampleRows.filter(e => e.tags.includes(selectedSkill));
 
       const areaFiltered = selectedArea === "전체"
@@ -1366,8 +1426,17 @@
     }
 
     // =========================================================================
-    // [3번 시트] 최하단 Appendix: 교과목별 연관역량
+    // [3번 시트] 최하단 여닫기형 Appendix: 교과목별 연관역량
     // =========================================================================
+    function toggleAppendixDrawer() {
+      isAppendixOpen = !isAppendixOpen;
+      document.getElementById("appendix-body").classList.toggle("open", isAppendixOpen);
+      document.getElementById("appendix-chevron").classList.toggle("open", isAppendixOpen);
+      if (isAppendixOpen) {
+        renderAppendix();
+      }
+    }
+
     function renderAppendix() {
       const subjects = [...new Set(appendixRows.map(r => r.교과목))];
       const pillsEl = document.getElementById("appendix-subject-pills");

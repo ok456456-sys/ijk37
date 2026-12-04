@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>역량 사전 & 분야별 핵심역량 탐색기</title>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    :root {
+      /* Pantone 336 C (R 0, G 70, B 42) 기반 팔레트 */
+      --base-green: #00462a;
+      --base-green-hover: #003520;
+      --mid-green: #0f6845;
+      --sage-green: #2b8a64;
+      --soft-sage: #5c8d77;
+      --tint-green: #e7f1ec;
+      --tint-green-strong: #d2e6dc;
+
+      /* 보색 포인트 (웜 골드/앰버) */
+      --accent-gold: #c97a16;
+      --accent-gold-bg: #fef6e7;
+
+      /* 뉴트럴 배경 및 텍스트 */
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #15241d;
+      --muted: #556960;
+      --border: #d5e0da;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* 비밀번호 잠금 화면 */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(140deg, #00462a 0%, #002918 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .lock-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 380px;
+      padding: 36px 28px;
+      border-radius: 18px;
+      box-shadow: 0 24px 48px rgba(0, 25, 15, 0.42);
+      text-align: center;
+      border-top: 5px solid var(--base-green);
+    }
+    .lock-box h2 { font-size: 1.35rem; margin-bottom: 8px; color: var(--base-green); }
+    .lock-box p { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; }
+    .lock-box input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      text-align: center;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+    .lock-box input:focus { outline: none; border-color: var(--base-green); }
+    .lock-box button {
+      width: 100%;
+      padding: 12px;
+      background: var(--base-green);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .lock-box button:hover { background: var(--base-green-hover); }
+    #lock-error {
+      color: #b91c1c;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    /* 메인 앱 컨테이너 */
+    #app { display: none; max-width: 1280px; margin: 0 auto; padding: 18px 20px 64px; }
+
+    /* 최상단 접이식 <역량 사전> 스트립 */
+    .dict-drawer-wrapper {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 70, 42, 0.05);
+    }
+    .dict-strip {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 16px;
+      background: var(--base-green);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: #ffffff;
+      transition: background 0.15s;
+    }
+    .dict-strip:hover { background: var(--base-green-hover); }
+    .dict-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .dict-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e7f1ec;
+    }
+    .dict-chevron {
+      font-size: 0.95rem;
+      color: #d2e6dc;
+      transition: transform 0.2s ease;
+      padding: 2px 6px;
+    }
+    .dict-chevron.open { transform: rotate(180deg); color: #ffffff; }
+
+    .dict-body {
+      display: none;
+      padding: 16px 18px 20px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .dict-body.open { display: block; }
+
+    /* 역량 사전 4열 그리드 */
+    .dict-grid-4col {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 900px) {
+      .dict-grid-4col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .dict-grid-4col { grid-template-columns: 1fr; }
+    }
+    .dict-term-btn {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #f8fbf9;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dict-term-btn:hover {
+      border-color: var(--mid-green);
+      background: var(--tint-green);
+      color: var(--base-green);
+    }
+    .dict-term-btn.active {
+      background: var(--base-green);
+      border-color: var(--base-green);
+      color: #ffffff;
+    }
+    .dict-num {
+      font-size: 0.74rem;
+      opacity: 0.75;
+      font-weight: 600;
+    }
+
+    /* 선택된 역량 사전 상세 카드 */
+    .dict-detail-card {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #f7faf8;
+      border: 1px solid var(--tint-green-strong);
+      display: none;
+    }
+    .dict-detail-card.show { display: block; }
+    .dict-detail-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--base-green);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dict-item-row {
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .dict-item-row:last-child { margin-bottom: 0; }
+    .dict-item-label {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--base-green);
+      background: var(--tint-green-strong);
+      padding: 1px 8px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      margin-right: 6px;
+    }
+    .dict-caution-label {
+      background: var(--accent-gold-bg);
+      color: #9a5808;
+    }
+
+    /* 헤더 */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title-area h1 { font-size: 1.42rem; font-weight: 700; color: var(--base-green); }
+    .title-area p { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-status {
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--tint-green);
+      color: var(--base-green);
+      font-weight: 600;
+      border: 1px solid var(--tint-green-strong);
+    }
+    .btn-outline {
+      padding: 7px 13px;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .btn-outline:hover {
+      background: var(--tint-green);
+      border-color: var(--mid-green);
+      color: var(--base-green);
+    }
+
+    /* 분야 선택 바 */
+    .major-bar {
+      background: var(--card);
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .major-label { font-weight: 700; font-size: 0.9rem; color: var(--muted); margin-right: 4px; }
+    .major-btn {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #f8fbf9;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .major-btn:hover { border-color: var(--mid-green); color: var(--base-green); }
+    .major-btn.active {
+      background: var(--base-green);
+      border-color: var(--base-green);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 70, 42, 0.24);
+    }
+
+    /* 메인 2단 그리드 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 70, 42, 0.04);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .panel-header h2 { font-size: 1.08rem; font-weight: 700; color: var(--base-green); }
+    .panel-hint { font-size: 0.82rem; color: var(--muted); }
+
+    /* <분야별 핵심역량> 방사형 맵 */
+    #radar-canvas {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      background: radial-gradient(circle at center, #fbfdfc 0%, #eaf3ee 58%, #dce8e1 100%);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--tint-green-strong);
+    }
+    .orbit-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 70, 42, 0.22);
+      pointer-events: none;
+    }
+    .center-node {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: var(--base-green);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(0, 70, 42, 0.34);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      z-index: 10;
+    }
+    .center-node span {
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: #c7dfd3;
+      margin-top: 3px;
+    }
+    .skill-bubble {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      padding: 8px;
+      user-select: none;
+      z-index: 20;
+    }
+    .skill-bubble:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+      z-index: 30;
+    }
+    .skill-bubble.selected {
+      outline: 4px solid var(--accent-gold);
+      box-shadow: 0 0 0 8px rgba(201, 122, 22, 0.24);
+      z-index: 35;
+    }
+    .skill-bubble .score {
+      font-size: 0.7rem;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+    .connector-line {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      height: 2px;
+      background: rgba(0, 70, 42, 0.22);
+      transform-origin: 0 50%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* 5위 이하 소형 버튼 영역 (상관도 내림차순) */
+    .secondary-skills-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #f7faf8;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: none;
+    }
+    .secondary-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .secondary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mini-skill-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #c3d4cb;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-skill-btn:hover {
+      border-color: var(--mid-green);
+      color: var(--base-green);
+      background: var(--tint-green);
+    }
+    .mini-skill-btn.selected {
+      background: var(--accent-gold);
+      border-color: #b4690e;
+      color: #ffffff;
+    }
+    .mini-score {
+      font-size: 0.74rem;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    /* 우측 예시문장 패널 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: #edf3f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .filter-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .filter-select {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #c3d4cb;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 115px;
+    }
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--base-green);
+    }
+
+    .example-header-box {
+      background: var(--tint-green);
+      border-left: 4px solid var(--base-green);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .example-header-box h3 { font-size: 1.05rem; color: var(--base-green); }
+    .example-header-box p { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+
+    .example-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .example-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+    .example-card:hover { border-color: var(--sage-green); }
+    .subject-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--tint-green);
+      color: var(--base-green);
+      margin-bottom: 8px;
+    }
+    .example-text {
+      font-size: 0.94rem;
+      line-height: 1.62;
+      color: var(--text);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      background: #fafcfb;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+
+    /* 최하단 Appendix: 교과목별 연관역량 */
+    .appendix-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 2px 8px rgba(0, 70, 42, 0.04);
+    }
+    .appendix-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--tint-green-strong);
+      color: var(--base-green);
+      margin-bottom: 6px;
+    }
+    .appendix-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .appendix-header h2 { font-size: 1.15rem; font-weight: 700; color: var(--base-green); }
+    .appendix-header p { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+    .subject-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .subject-pill-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid #c3d4cb;
+      background: #f8fbf9;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .subject-pill-btn:hover {
+      border-color: var(--mid-green);
+      color: var(--base-green);
+      background: var(--tint-green);
+    }
+    .subject-pill-btn.active {
+      background: var(--base-green);
+      border-color: var(--base-green);
+      color: #ffffff;
+    }
+    .appendix-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 760px) {
+      .appendix-cards { grid-template-columns: 1fr; }
+    }
+    .appendix-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #f8fbf9;
+    }
+    .appendix-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .appendix-skill-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--base-green);
+    }
+    .appendix-subj-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .appendix-situation {
+      font-size: 0.9rem;
+      line-height: 1.58;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 비밀번호 잠금 화면 -->
+  <div id="lock-screen">
+    <div class="lock-box">
+      <h2>역량 사전 &amp; 진로 탐색기</h2>
+      <p>접속을 위해 비밀번호를 입력하세요.</p>
+      <input type="password" id="pw-input" placeholder="비밀번호 입력" onkeyup="if(event.key==='Enter') checkPassword()" />
+      <button onclick="checkPassword()">입장하기</button>
+      <div id="lock-error"></div>
+    </div>
+  </div>
+
+  <!-- 메인 화면 -->
+  <div id="app">
+
+    <!-- [1번 시트] 최상단 얇고 긴 접이식 <역량 사전> 스트립 -->
+    <section class="dict-drawer-wrapper" aria-label="역량 사전">
+      <button type="button" class="dict-strip" onclick="toggleDictionaryDrawer()">
+        <span class="dict-strip-left">
+          <span>&lt;역량 사전&gt;</span>
+          <span class="dict-pill">4열 목차 · 클릭 열람</span>
+        </span>
+        <span class="dict-chevron" id="dict-chevron" title="펼치기/접기">▾</span>
+      </button>
+
+      <div class="dict-body" id="dict-body">
+        <div class="dict-grid-4col" id="dict-term-buttons"></div>
+        <div class="dict-detail-card" id="dict-detail-card"></div>
+      </div>
+    </section>
+
+    <header>
+      <div class="title-area">
+        <h1>&lt;분야별 핵심역량&gt; 탐색기</h1>
+        <p>분야를 선택해 상위 4개 핵심역량 시각화 및 역량별 생기부 우수 예문을 확인하세요.</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge-status" id="data-source-badge">시트 불러오는 중...</span>
+        <button class="btn-outline" onclick="reloadAllSheets()">시트 새로고침</button>
+        <button class="btn-outline" onclick="lockApp()">잠금</button>
+      </div>
+    </header>
+
+    <!-- [2번 시트] 분야 선택 바 -->
+    <div class="major-bar">
+      <span class="major-label">진로/분야 선택:</span>
+      <div id="major-buttons" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+
+    <!-- 메인 2단: 좌측 <분야별 핵심역량> 맵 + 5위 이하 소형 버튼 / 우측 [4번 시트] 활용예시 -->
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>&lt;분야별 핵심역량&gt;</h2>
+          <span class="panel-hint">상위 4개 원(상관도 비례 크기·거리) / 5위 이하 하단 버튼</span>
+        </div>
+        <div id="radar-canvas"></div>
+
+        <div class="secondary-skills-box" id="secondary-skills-box">
+          <div class="secondary-title">기타 관련 역량 (상관도 내림차순 · 클릭 시 활성화)</div>
+          <div class="secondary-chips" id="secondary-chips"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>역량별 생기부 예시문장</h2>
+          <span class="panel-hint" id="example-count"></span>
+        </div>
+        <div id="example-container"></div>
+      </div>
+    </div>
+
+    <!-- [3번 시트] 최하단 Appendix: 교과목별 연관역량 -->
+    <section class="appendix-section" id="appendix-section">
+      <div class="appendix-header">
+        <div>
+          <span class="appendix-badge">APPENDIX</span>
+          <h2>교과목별 연관역량</h2>
+          <p>교과목에서 관찰하거나 지도하기 좋은 역량 요소와 예시 상황을 살펴보세요.</p>
+        </div>
+      </div>
+      <div class="subject-pills" id="appendix-subject-pills"></div>
+      <div class="appendix-cards" id="appendix-cards"></div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // [구글 스프레드시트 4개 CSV 연동 URL]
+    // =========================================================================
+    const SHEET_1_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=0&single=true&output=csv";          // 1번 시트: 역량사전
+    const SHEET_2_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1596879350&single=true&output=csv"; // 2번 시트: 상관도
+    const SHEET_3_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=903868264&single=true&output=csv";  // 3번 시트: 교과목연관
+    const SHEET_4_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9rVcaKnY3ty4tsXfV7oWWEiAjJOz_GPFW5lk6fFobRTj70X-mov-Cd8yageb8PBBYRkQZXOX3R8rR/pub?gid=1045895782&single=true&output=csv"; // 4번 시트: 활용예시
+
+    const ACCESS_PASS = "ijk37";
+
+    const AREA_TABS = ["전체", "자율", "진로", "동아리", "교과", "종합의견"];
+    const RANK_WEIGHTS = { 1: 10, 2: 8, 3: 5, 4: 3, 5: 1 };
+
+    // 상태 변수 (초기 빈 배열 유지 — 데이터 없을 때는 비워둠)
+    let dictItems = [];
+    let corrRows = [];
+    let appendixRows = [];
+    let exampleRows = [];
+
+    let isDictOpen = false;
+    let selectedDictSkill = "";
+    let currentMajor = "";
+    let selectedSkill = "";
+    let selectedArea = "전체";
+    let selectedSubject = "전체 과목";
+    let currentAppendixSubject = "";
+
+    function roundToTwo(num) {
+      return Math.round((num + Number.EPSILON) * 100) / 100;
+    }
+
+    function toCsvUrl(url) {
+      if (!url) return "";
+      if (url.includes("/pubhtml")) {
+        const base = url.replace("/pubhtml", "/pub");
+        return base.includes("output=csv") ? base : base + (base.includes("?") ? "&output=csv" : "?output=csv");
+      }
+      return url;
+    }
+
+    function getCell(row, keyName) {
+      if (!row) return "";
+      if (row[keyName] !== undefined) return String(row[keyName]).trim();
+      const foundKey = Object.keys(row).find(k => k.trim() === keyName);
+      return foundKey ? String(row[foundKey]).trim() : "";
+    }
+
+    function normalizeArea(rawArea) {
+      const a = (rawArea || "").trim();
+      if (!a) return "기타";
+      if (a.startsWith("자율")) return "자율";
+      if (a.startsWith("진로")) return "진로";
+      if (a.startsWith("동아리")) return "동아리";
+      if (a.startsWith("교과")) return "교과";
+      if (a.startsWith("종합") || a.startsWith("행발") || a.startsWith("행동")) return "종합의견";
+      return a;
+    }
+
+    function checkPassword() {
+      const input = document.getElementById("pw-input").value.trim();
+      const err = document.getElementById("lock-error");
+      if (input === ACCESS_PASS) {
+        sessionStorage.setItem("ijk37_unlocked", "true");
+        document.getElementById("lock-screen").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        initAll();
+      } else {
+        err.textContent = "비밀번호가 올바르지 않습니다.";
+        document.getElementById("pw-input").value = "";
+        document.getElementById("pw-input").focus();
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem("ijk37_unlocked");
+      location.reload();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("ijk37_unlocked") === "true") {
+        document.getElementById("lock-screen").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        initAll();
+      } else {
+        document.getElementById("pw-input").focus();
+      }
+    });
+
+    function fetchCSV(url) {
+      const csvUrl = toCsvUrl(url) + "&_t=" + Date.now();
+      return new Promise((resolve, reject) => {
+        Papa.parse(csvUrl, {
+          download: true,
+          header: true,
+          skipEmptyLines: true,
+          complete: (res) => resolve(res.data || []),
+          error: (err) => reject(err)
+        });
+      });
+    }
+
+    async function reloadAllSheets() {
+      await initAll();
+    }
+
+    async function initAll() {
+      const badge = document.getElementById("data-source-badge");
+
+      try {
+        badge.textContent = "4개 시트 불러오는 중...";
+        badge.style.background = "#e7f1ec";
+        badge.style.color = "#00462a";
+
+        const [s1, s2, s3, s4] = await Promise.all([
+          fetchCSV(SHEET_1_URL),
+          fetchCSV(SHEET_2_URL),
+          fetchCSV(SHEET_3_URL),
+          fetchCSV(SHEET_4_URL)
+        ]);
+
+        // 1번 시트: 역량사전 (순번, 역량명, 정의, 다의어, 주의점, 용례)
+        dictItems = (s1 || []).map((r, idx) => ({
+          순번: parseInt(getCell(r, "순번").replace(/[^0-9]/g, ""), 10) || (idx + 1),
+          역량명: getCell(r, "역량명") || getCell(r, "역량"),
+          정의: getCell(r, "정의"),
+          다의어: getCell(r, "다의어"),
+          주의점: getCell(r, "주의점"),
+          용례: getCell(r, "용례")
+        })).filter(d => d.역량명).sort((a, b) => a.순번 - b.순번);
+
+        // 2번 시트: 상관도 (분야, 순위, 역량, 상관계수, 비고)
+        corrRows = (s2 || []).map(r => {
+          const rankNum = parseInt(getCell(r, "순위").replace(/[^0-9]/g, ""), 10) || null;
+          const rawCoeff = parseFloat(getCell(r, "상관계수"));
+          return {
+            분야: getCell(r, "분야"),
+            순위: rankNum,
+            역량: getCell(r, "역량"),
+            상관계수: Number.isFinite(rawCoeff) ? rawCoeff : null,
+            비고: getCell(r, "비고")
+          };
+        }).filter(d => d.분야 && d.역량);
+
+        // 3번 시트: 교과목연관 (교과목, 연관역량, 관찰·지도 예시상황)
+        appendixRows = (s3 || []).map(r => ({
+          교과목: getCell(r, "교과목"),
+          연관역량: getCell(r, "연관역량") || getCell(r, "역량"),
+          예시상황: getCell(r, "관찰·지도 예시상황") || getCell(r, "예시상황") || getCell(r, "상황")
+        })).filter(d => d.교과목 && d.연관역량);
+
+        // 4번 시트: 활용예시 (역량, 영역, 교과목, 예시문장) — 아직 비어있어도 정상 처리
+        exampleRows = (s4 || []).map(r => {
+          const rawArea = getCell(r, "영역");
+          let area = normalizeArea(rawArea);
+          let subject = getCell(r, "교과목");
+          const parenMatch = rawArea.match(/^([^\(]+)\(([^\)]+)\)$/);
+          if (parenMatch) {
+            area = normalizeArea(parenMatch[1]);
+            if (!subject) subject = parenMatch[2].trim();
+          }
+          return {
+            역량: getCell(r, "역량"),
+            영역: area,
+            교과목: subject,
+            예시문장: getCell(r, "예시문장")
+          };
+        }).filter(d => d.역량 && d.예시문장);
+
+        badge.textContent = `시트 연동 완료 (사전 ${dictItems.length} · 분야행 ${corrRows.length} · 예문 ${exampleRows.length})`;
+        badge.style.background = "#d2e6dc";
+        badge.style.color = "#00462a";
+
+        renderAllSections();
+      } catch (err) {
+        console.error(err);
+        badge.textContent = "시트 불러오기 오류";
+        badge.style.background = "#fee2e2";
+        badge.style.color = "#991b1b";
+        renderAllSections();
+      }
+    }
+
+    function renderAllSections() {
+      renderDictionaryGrid();
+      renderMajorButtons();
+      renderAppendix();
+    }
+
+    // =========================================================================
+    // [1번 시트] 접이식 <역량 사전> (4열 배치, 왼쪽->오른쪽, 위->아래)
+    // =========================================================================
+    function toggleDictionaryDrawer() {
+      isDictOpen = !isDictOpen;
+      document.getElementById("dict-body").classList.toggle("open", isDictOpen);
+      document.getElementById("dict-chevron").classList.toggle("open", isDictOpen);
+    }
+
+    function renderDictionaryGrid() {
+      const container = document.getElementById("dict-term-buttons");
+      container.innerHTML = "";
+
+      if (dictItems.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); font-size:0.88rem; padding:8px 0;">등록된 역량 사전 항목이 없습니다.</div>`;
+        return;
+      }
+
+      dictItems.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dict-term-btn" + (selectedDictSkill === item.역량명 ? " active" : "");
+        btn.innerHTML = `<span class="dict-num">${String(index + 1).padStart(2, "0")}</span><span>${item.역량명}</span>`;
+        btn.onclick = () => selectDictionaryItem(item.역량명);
+        container.appendChild(btn);
+      });
+
+      if (selectedDictSkill) {
+        const matched = dictItems.find(d => d.역량명 === selectedDictSkill);
+        if (matched) renderDictionaryDetail(matched);
+      }
+    }
+
+    function selectDictionaryItem(skillName) {
+      selectedDictSkill = (selectedDictSkill === skillName) ? "" : skillName;
+      renderDictionaryGrid();
+
+      const detailCard = document.getElementById("dict-detail-card");
+      if (!selectedDictSkill) {
+        detailCard.classList.remove("show");
+        detailCard.innerHTML = "";
+        return;
+      }
+
+      const item = dictItems.find(d => d.역량명 === selectedDictSkill);
+      if (item) renderDictionaryDetail(item);
+    }
+
+    function renderDictionaryDetail(item) {
+      const detailCard = document.getElementById("dict-detail-card");
+      detailCard.classList.add("show");
+      detailCard.innerHTML = `
+        <div class="dict-detail-title">(1) 역량명: ${item.역량명}</div>
+        <div class="dict-item-row"><span class="dict-item-label">(2) 정의</span>${item.정의 || "-"}</div>
+        <div class="dict-item-row"><span class="dict-item-label">(3) 다의어</span>${item.다의어 || "-"}</div>
+        <div class="dict-item-row"><span class="dict-item-label dict-caution-label">(4) 주의점</span>${item.주의점 || "-"}</div>
+        <div class="dict-item-row"><span class="dict-item-label">(5) 용례</span>${item.용례 || "-"}</div>
+      `;
+    }
+
+    // =========================================================================
+    // [2번 시트] <분야별 핵심역량> 산출 및 시각화
+    // =========================================================================
+    function computeMajorSkills(major) {
+      const rows = corrRows.filter(r => r.분야 === major);
+      if (rows.length === 0) return [];
+
+      const hasExplicitCoeff = rows.some(r => typeof r.상관계수 === "number" && !Number.isNaN(r.상관계수) && r.상관계수 > 0);
+      const skillMap = new Map();
+
+      if (hasExplicitCoeff) {
+        rows.forEach(r => {
+          const val = (typeof r.상관계수 === "number" && !Number.isNaN(r.상관계수)) ? r.상관계수 : 0;
+          const prev = skillMap.get(r.역량) || { score: 0, rank: r.순위 ?? 99 };
+          prev.score += val;
+          if (r.순위 && r.순위 < prev.rank) prev.rank = r.순위;
+          skillMap.set(r.역량, prev);
+        });
+      } else {
+        let totalWeight = 0;
+        rows.forEach(r => {
+          const w = r.순위 ? (RANK_WEIGHTS[r.순위] ?? 0) : 0;
+          totalWeight += w;
+          const prev = skillMap.get(r.역량) || { weightSum: 0, rank: r.순위 ?? 99 };
+          prev.weightSum += w;
+          if (r.순위 && r.순위 < prev.rank) prev.rank = r.순위;
+          skillMap.set(r.역량, prev);
+        });
+
+        skillMap.forEach((prev, k) => {
+          prev.score = totalWeight > 0 ? roundToTwo(prev.weightSum / totalWeight) : 0;
+          skillMap.set(k, prev);
+        });
+      }
+
+      const list = [];
+      skillMap.forEach((val, skillName) => {
+        if (val.score > 0) {
+          list.push({
+            역량: skillName,
+            상관계수: roundToTwo(val.score),
+            순위: val.rank
+          });
+        }
+      });
+
+      return list.sort((a, b) => b.상관계수 - a.상관계수 || a.순위 - b.순위);
+    }
+
+    function renderMajorButtons() {
+      const majors = [...new Set(corrRows.map(d => d.분야))];
+      const container = document.getElementById("major-buttons");
+      container.innerHTML = "";
+
+      if (majors.length === 0) {
+        document.getElementById("radar-canvas").innerHTML =
+          `<div class="empty-state" style="height:100%;display:flex;align-items:center;justify-content:center;">상관도 시트에 등록된 분야 데이터가 없습니다.</div>`;
+        document.getElementById("example-container").innerHTML =
+          `<div class="empty-state">표시할 역량 예시가 없습니다.</div>`;
+        return;
+      }
+
+      majors.forEach((major, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "major-btn" + (idx === 0 ? " active" : "");
+        btn.textContent = major;
+        btn.onclick = () => selectMajor(major, btn);
+        container.appendChild(btn);
+      });
+
+      const target = majors.includes(currentMajor) ? currentMajor : majors[0];
+      const targetIdx = majors.indexOf(target);
+      selectMajor(target, container.children[targetIdx]);
+    }
+
+    function selectMajor(major, clickedBtn) {
+      currentMajor = major;
+      document.querySelectorAll(".major-btn").forEach(b => b.classList.remove("active"));
+      if (clickedBtn) clickedBtn.classList.add("active");
+
+      const canvas = document.getElementById("radar-canvas");
+      canvas.innerHTML = "";
+
+      const w = canvas.clientWidth || 540;
+      const h = canvas.clientHeight || 390;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      [150, 240, 330].forEach(d => {
+        const ring = document.createElement("div");
+        ring.className = "orbit-ring";
+        ring.style.width = d + "px";
+        ring.style.height = d + "px";
+        canvas.appendChild(ring);
+      });
+
+      const center = document.createElement("div");
+      center.className = "center-node";
+      center.innerHTML = `${major}<span>핵심역량 TOP 4</span>`;
+      canvas.appendChild(center);
+
+      const rankedSkills = computeMajorSkills(major);
+      const top4 = rankedSkills.slice(0, 4);
+      const restSkills = rankedSkills.slice(4);
+
+      const maxRadius = Math.min(cx, cy) - 46;
+      const minRadius = 86;
+      const maxScore = top4.length > 0 ? top4[0].상관계수 : 1;
+      const minScore = top4.length > 0 ? top4[top4.length - 1].상관계수 : 0;
+
+      top4.forEach((item, index) => {
+        const score = item.상관계수;
+        const norm = (maxScore === minScore) ? 1 : ((score - minScore) / (maxScore - minScore));
+        const dist = maxRadius - norm * (maxRadius - minRadius);
+        const size = 58 + norm * 38;
+
+        const angle = (-Math.PI / 4) + (Math.PI / 2) * index;
+        const x = cx + dist * Math.cos(angle);
+        const y = cy + dist * Math.sin(angle);
+
+        const line = document.createElement("div");
+        line.className = "connector-line";
+        line.style.width = dist + "px";
+        line.style.transform = `rotate(${(angle * 180) / Math.PI}deg)`;
+        canvas.appendChild(line);
+
+        const bubble = document.createElement("div");
+        bubble.className = "skill-bubble" + (selectedSkill === item.역량 ? " selected" : "");
+        bubble.style.width = size + "px";
+        bubble.style.height = size + "px";
+        bubble.style.left = x + "px";
+        bubble.style.top = y + "px";
+        bubble.style.fontSize = (norm >= 0.65 ? "0.88rem" : "0.78rem");
+
+        // Pantone 336 C 조화 그린 그라데이션
+        if (norm >= 0.7) {
+          bubble.style.background = "linear-gradient(135deg, #00462a, #0f6845)";
+          bubble.style.boxShadow = "0 6px 18px rgba(0, 70, 42, 0.36)";
+        } else if (norm >= 0.35) {
+          bubble.style.background = "linear-gradient(135deg, #167952, #2b8a64)";
+          bubble.style.boxShadow = "0 4px 12px rgba(22, 121, 82, 0.28)";
+        } else {
+          bubble.style.background = "linear-gradient(135deg, #4b7764, #6b9482)";
+          bubble.style.boxShadow = "0 3px 10px rgba(75, 119, 100, 0.24)";
+        }
+
+        bubble.innerHTML = `<div>${item.역량}</div><div class="score">상관도 ${score}</div>`;
+        bubble.onclick = () => onSelectSkill(item.역량);
+        canvas.appendChild(bubble);
+      });
+
+      renderSecondaryButtons(restSkills);
+
+      const validNames = rankedSkills.map(s => s.역량);
+      if (!selectedSkill || !validNames.includes(selectedSkill)) {
+        if (rankedSkills.length > 0) {
+          onSelectSkill(rankedSkills[0].역량);
+        } else {
+          document.getElementById("example-container").innerHTML =
+            `<div class="empty-state">해당 분야에 등록된 역량 데이터가 없습니다.</div>`;
+        }
+      } else {
+        highlightSelectedSkill();
+        renderExamplesPanel();
+      }
+    }
+
+    function renderSecondaryButtons(restSkills) {
+      const box = document.getElementById("secondary-skills-box");
+      const chips = document.getElementById("secondary-chips");
+      chips.innerHTML = "";
+
+      if (restSkills.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+
+      box.style.display = "block";
+      restSkills.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-skill-btn" + (selectedSkill === item.역량 ? " selected" : "");
+        btn.dataset.skill = item.역량;
+        btn.innerHTML = `<span>${item.역량}</span><span class="mini-score">(${item.상관계수})</span>`;
+        btn.onclick = () => onSelectSkill(item.역량);
+        chips.appendChild(btn);
+      });
+    }
+
+    function highlightSelectedSkill() {
+      document.querySelectorAll(".skill-bubble").forEach(b => {
+        const isMatch = b.firstChild && b.firstChild.textContent === selectedSkill;
+        b.classList.toggle("selected", isMatch);
+      });
+      document.querySelectorAll(".mini-skill-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.skill === selectedSkill);
+      });
+    }
+
+    function onSelectSkill(skillName) {
+      selectedSkill = skillName;
+      selectedArea = "전체";
+      selectedSubject = "전체 과목";
+      highlightSelectedSkill();
+      renderExamplesPanel();
+    }
+
+    // =========================================================================
+    // [4번 시트] 역량 클릭 시 예시문장 (없으면 깔끔하게 빈 상태로 표시)
+    // =========================================================================
+    function renderExamplesPanel() {
+      const container = document.getElementById("example-container");
+      const countEl = document.getElementById("example-count");
+
+      const skillExamples = exampleRows.filter(e => e.역량 === selectedSkill);
+
+      const areaFiltered = selectedArea === "전체"
+        ? skillExamples
+        : skillExamples.filter(e => e.영역 === selectedArea);
+
+      const subjectCandidates = [...new Set(
+        skillExamples
+          .filter(e => e.영역 === "교과" && e.교과목)
+          .map(e => e.교과목)
+      )];
+
+      if (selectedArea === "교과" && selectedSubject !== "전체 과목" && !subjectCandidates.includes(selectedSubject)) {
+        selectedSubject = "전체 과목";
+      }
+
+      const finalFiltered = (selectedArea === "교과" && selectedSubject !== "전체 과목")
+        ? areaFiltered.filter(e => e.교과목 === selectedSubject)
+        : areaFiltered;
+
+      countEl.textContent = `총 ${finalFiltered.length}건`;
+
+      const areaOptionsHtml = AREA_TABS.map(tab =>
+        `<option value="${tab}" ${selectedArea === tab ? "selected" : ""}>${tab}</option>`
+      ).join("");
+
+      const subjectSelectHtml = (selectedArea === "교과")
+        ? `
+          <select id="subject-filter" class="filter-select" onchange="onChangeSubject(this.value)">
+            <option value="전체 과목" ${selectedSubject === "전체 과목" ? "selected" : ""}>전체 과목</option>
+            ${subjectCandidates.map(subj =>
+              `<option value="${subj}" ${selectedSubject === subj ? "selected" : ""}>${subj}</option>`
+            ).join("")}
+          </select>
+        `
+        : "";
+
+      const filterBarHtml = `
+        <div class="filter-bar">
+          <span class="filter-label">영역 필터:</span>
+          <select id="area-filter" class="filter-select" onchange="onChangeArea(this.value)">
+            ${areaOptionsHtml}
+          </select>
+          ${subjectSelectHtml}
+        </div>
+      `;
+
+      let listHtml = "";
+      if (finalFiltered.length === 0) {
+        listHtml = `<div class="empty-state">없음</div>`;
+      } else {
+        listHtml = `
+          <div class="example-list">
+            ${finalFiltered.map(item => {
+              const tagLabel = (item.영역 === "교과" && item.교과목)
+                ? `${item.영역} · ${item.교과목}`
+                : item.영역;
+              return `
+                <div class="example-card">
+                  <span class="subject-tag">${tagLabel}</span>
+                  <div class="example-text">${item.예시문장}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        ${filterBarHtml}
+        <div class="example-header-box">
+          <h3>[${selectedSkill}] 생기부 활용 예시문장</h3>
+          <p>영역(교과 선택 시 세부 교과목)별로 등록된 문장을 조회합니다.</p>
+        </div>
+        ${listHtml}
+      `;
+    }
+
+    function onChangeArea(newArea) {
+      selectedArea = newArea;
+      selectedSubject = "전체 과목";
+      renderExamplesPanel();
+    }
+
+    function onChangeSubject(newSubject) {
+      selectedSubject = newSubject;
+      renderExamplesPanel();
+    }
+
+    // =========================================================================
+    // [3번 시트] 최하단 Appendix: 교과목별 연관역량
+    // =========================================================================
+    function renderAppendix() {
+      const subjects = [...new Set(appendixRows.map(r => r.교과목))];
+      const pillsEl = document.getElementById("appendix-subject-pills");
+      const cardsEl = document.getElementById("appendix-cards");
+      pillsEl.innerHTML = "";
+
+      if (subjects.length === 0) {
+        cardsEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">등록된 교과목별 연관역량 데이터가 없습니다.</div>`;
+        return;
+      }
+
+      if (!currentAppendixSubject || !subjects.includes(currentAppendixSubject)) {
+        currentAppendixSubject = subjects[0];
+      }
+
+      subjects.forEach(subj => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "subject-pill-btn" + (currentAppendixSubject === subj ? " active" : "");
+        btn.textContent = subj;
+        btn.onclick = () => {
+          currentAppendixSubject = subj;
+          renderAppendix();
+        };
+        pillsEl.appendChild(btn);
+      });
+
+      const matched = appendixRows.filter(r => r.교과목 === currentAppendixSubject);
+      cardsEl.innerHTML = matched.map(item => `
+        <div class="appendix-card">
+          <div class="appendix-card-top">
+            <span class="appendix-skill-name">${item.연관역량}</span>
+            <span class="appendix-subj-tag">${item.교과목}</span>
+          </div>
+          <div class="appendix-situation">${item.예시상황 || "-"}</div>
+        </div>
+      `).join("");
+    }
+
+    window.addEventListener("resize", () => {
+      if (currentMajor) {
+        const activeBtn = document.querySelector(".major-btn.active");
+        selectMajor(currentMajor, activeBtn);
+      }
+    });
+  </script>
+</body>
+</html>

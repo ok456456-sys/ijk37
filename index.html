@@ -6,7 +6,7 @@
   <title>핵심역량 어휘사전</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --primary: #00462A;       /* Pantone 336 C */
@@ -206,141 +206,192 @@
       padding: 0 20px;
     }
 
-    /* 화려한 구어체 스타트 배너 영역 (검색창 밑 ~ 표제어 선택 바 위) */
+    /* 진녹색 무관 · 크리스마스 리스 반짝이 테두리 배너 영역 */
     .hook-banner-wrap {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      position: relative;
+      padding: 6px;
+      border-radius: 22px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          #D62828 0px,
+          #D62828 12px,
+          #F7B500 12px,
+          #F7B500 24px,
+          #1B7F3A 24px,
+          #1B7F3A 36px,
+          #FFF3B0 36px,
+          #FFF3B0 48px
+        );
+      box-shadow:
+        0 0 0 3px #FFFDF5,
+        0 0 22px rgba(247, 181, 0, 0.75),
+        0 0 36px rgba(214, 40, 40, 0.45),
+        0 10px 26px rgba(120, 15, 25, 0.28);
+      animation: wreathPulse 2.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes wreathPulse {
+      0% {
+        box-shadow:
+          0 0 0 3px #FFFDF5,
+          0 0 16px rgba(247, 181, 0, 0.65),
+          0 0 28px rgba(214, 40, 40, 0.35),
+          0 10px 24px rgba(120, 15, 25, 0.24);
+      }
+      100% {
+        box-shadow:
+          0 0 0 3px #FFFFFF,
+          0 0 28px rgba(255, 215, 64, 0.95),
+          0 0 44px rgba(27, 127, 58, 0.55),
+          0 12px 30px rgba(180, 25, 35, 0.36);
+      }
     }
 
     .hook-banner-btn {
       width: 100%;
       position: relative;
       overflow: hidden;
-      border: 2px solid #F3C64F;
-      border-radius: var(--radius-lg);
-      padding: 15px 22px;
-      background: linear-gradient(120deg, #00311D 0%, #0A5C3B 42%, #B87D14 78%, #E5A93B 100%);
-      color: #FFFFFF;
+      border: 2px dashed #FFE57F;
+      border-radius: 17px;
+      padding: 18px 24px;
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255, 235, 130, 0.38) 0%, transparent 38%),
+        radial-gradient(circle at 88% 80%, rgba(255, 215, 64, 0.35) 0%, transparent 42%),
+        linear-gradient(115deg, #9E111E 0%, #D62828 38%, #B81428 70%, #7A0C18 100%);
+      color: #FFFDF7;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
       text-align: left;
-      box-shadow: 0 8px 22px rgba(184, 125, 20, 0.24), 0 3px 10px rgba(0, 49, 29, 0.18);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.18s ease;
     }
 
+    /* 빤짝빤짝 빛줄기 스윕 */
     .hook-banner-btn::before {
       content: "";
       position: absolute;
-      top: 0;
-      left: -75%;
-      width: 45%;
-      height: 100%;
+      top: -20%;
+      left: -80%;
+      width: 48%;
+      height: 140%;
       background: linear-gradient(
-        105deg,
+        100deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.28) 50%,
+        rgba(255, 250, 205, 0.55) 50%,
         rgba(255, 255, 255, 0) 100%
       );
-      transform: skewX(-22deg);
-      animation: bannerShine 4.5s infinite ease-in-out;
+      transform: skewX(-24deg);
+      animation: sparkleSweep 3.2s infinite ease-in-out;
       pointer-events: none;
     }
 
-    @keyframes bannerShine {
-      0%, 55% { left: -75%; }
+    /* 반짝반짝 별/오너먼트 반짝임 효과 */
+    .hook-banner-btn::after {
+      content: "✦  ✧  ✦  ✧  ✦";
+      position: absolute;
+      right: 76px;
+      top: 6px;
+      font-size: 13px;
+      letter-spacing: 6px;
+      color: #FFE57F;
+      text-shadow: 0 0 8px #FFD54F, 0 0 14px #FFFFFF;
+      animation: twinkleStars 1.4s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes sparkleSweep {
+      0%, 45% { left: -80%; }
       100% { left: 135%; }
     }
 
+    @keyframes twinkleStars {
+      0% { opacity: 0.45; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
     .hook-banner-btn:hover {
-      transform: translateY(-1.5px);
-      box-shadow: 0 12px 28px rgba(184, 125, 20, 0.32), 0 4px 12px rgba(0, 49, 29, 0.22);
+      transform: scale(1.008);
     }
 
     .hook-banner-btn:active {
-      transform: translateY(0);
+      transform: scale(0.996);
     }
 
     .hook-banner-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
       z-index: 1;
     }
 
-    .hook-sparkle-badge {
+    .hook-wreath-icon {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: #FFF3C4;
-      color: #5C3A00;
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 4px 11px;
+      justify-content: center;
+      background: #FFF8D6;
+      color: #9E111E;
+      border: 2px solid #FFD54F;
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 5px 13px;
       border-radius: 999px;
-      letter-spacing: 0.03em;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 0 12px rgba(255, 213, 79, 0.85);
       flex-shrink: 0;
     }
 
     .hook-banner-title {
-      font-size: 17px;
-      font-weight: 800;
+      font-size: 20.5px;
+      font-weight: 900;
       letter-spacing: -0.02em;
       color: #FFFFFF;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      text-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.45),
+        0 0 14px rgba(255, 232, 133, 0.55);
     }
 
     .hook-banner-right {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
       z-index: 1;
       flex-shrink: 0;
     }
 
-    .hook-count-pill {
-      background: rgba(0, 0, 0, 0.30);
-      border: 1px solid rgba(255, 243, 196, 0.5);
-      color: #FFF7D6;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
     .hook-arrow {
-      width: 28px;
-      height: 28px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.22);
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 700;
+      background: #FFF8D6;
+      color: #9E111E;
+      border: 2px solid #FFD54F;
+      font-size: 13px;
+      font-weight: 900;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 12px rgba(255, 213, 79, 0.8);
       transition: transform 0.22s ease;
     }
 
     .hook-banner-btn[aria-expanded="true"] .hook-arrow {
       transform: rotate(180deg);
-      background: #FFF3C4;
-      color: #5C3A00;
+      background: #FFD54F;
+      color: #4A050B;
     }
 
     /* 배너 클릭 시 열리는 구어체 스타트 사례 드로어 */
     .hook-drawer {
       display: none;
-      margin-top: 8px;
+      margin-top: 10px;
       background: #FFFDF7;
-      border: 1.5px solid #E8C772;
+      border: 2px solid #E8C772;
       border-radius: var(--radius-lg);
       padding: 16px 18px;
-      box-shadow: 0 8px 24px rgba(184, 125, 20, 0.12);
+      box-shadow: 0 8px 24px rgba(184, 125, 20, 0.14);
     }
 
     .hook-drawer.open {
@@ -361,7 +412,7 @@
       padding-bottom: 10px;
       margin-bottom: 12px;
       border-bottom: 1px dashed #E4C982;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #6B4A08;
     }
@@ -934,13 +985,34 @@
         margin-top: 12px;
       }
 
+      .hook-banner-wrap {
+        padding: 5px;
+        border-radius: 18px;
+      }
+
       .hook-banner-btn {
-        padding: 13px 14px;
-        border-radius: 12px;
+        padding: 15px 14px;
+        border-radius: 14px;
+        gap: 10px;
+      }
+
+      .hook-banner-btn::after {
+        display: none;
+      }
+
+      .hook-wreath-icon {
+        font-size: 12px;
+        padding: 4px 10px;
       }
 
       .hook-banner-title {
-        font-size: 14.5px;
+        font-size: 16.5px;
+      }
+
+      .hook-arrow {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
       }
 
       .hook-drawer {
@@ -1066,11 +1138,10 @@
         onclick="toggleHookDrawer()"
       >
         <span class="hook-banner-left">
-          <span class="hook-sparkle-badge">✨ 첫 문장 훅(Hook)</span>
+          <span class="hook-wreath-icon">🎄 SPECIAL START ✦</span>
           <span class="hook-banner-title">인상적인 첫 줄, 구어체 스타트 사례 모음</span>
         </span>
         <span class="hook-banner-right">
-          <span class="hook-count-pill" id="hook-count-pill">불러오는 중...</span>
           <span class="hook-arrow">▼</span>
         </span>
       </button>
@@ -1290,7 +1361,6 @@
       return (name || "").replace(/\s+/g, "").trim();
     }
 
-    // 배너 드로어 열기/닫기 토글
     function toggleHookDrawer(forceState) {
       const btn = document.getElementById("hook-banner-btn");
       const drawer = document.getElementById("hook-drawer");
@@ -1302,10 +1372,7 @@
     }
 
     function renderHookStarters() {
-      const pillEl = document.getElementById("hook-count-pill");
       const listEl = document.getElementById("hook-list-container");
-
-      pillEl.textContent = `${hookStarters.length}개 사례 보기`;
 
       if (hookStarters.length === 0) {
         listEl.innerHTML = `
@@ -1334,7 +1401,6 @@
     async function loadSheetData() {
       const statusEl = document.getElementById("data-status");
       try {
-        // 시트1, 시트2, 시트3 동시 호출
         const [res1, res2, res3] = await Promise.all([
           fetch(SHEET1_CSV_URL),
           fetch(SHEET2_CSV_URL).catch(() => null),
@@ -1345,7 +1411,6 @@
         const csvText1 = await res1.text();
         const parsed1 = parseCSV(csvText1);
 
-        // 시트3 파싱: A(0)연번, B(1)문장
         hookStarters = [];
         if (res3 && res3.ok) {
           const csvText3 = await res3.text();
@@ -1361,7 +1426,6 @@
         }
         renderHookStarters();
 
-        // 시트2 파싱: A(0)문장, B(1)태깅된 역량명칭
         const extraExamplesMap = new Map();
         let extraRowCount = 0;
 
@@ -1392,7 +1456,6 @@
           });
         }
 
-        // 시트1 파싱: A(0)연번, B(1)표제어, C(2)정의, D(3)다의어, E(4)유사어휘, F(5)주의사항, G(6)추가사항, H(7)예문
         allItems = parsed1
           .slice(1)
           .filter(r => r.length >= 2 && r[1] && r[1].trim() !== "")

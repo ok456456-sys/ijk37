@@ -6,7 +6,7 @@
   <title>핵심역량 어휘사전</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --primary: #00462A;       /* Pantone 336 C */
@@ -204,6 +204,240 @@
       max-width: 1140px;
       margin: 18px auto 60px;
       padding: 0 20px;
+    }
+
+    /* 화려한 구어체 스타트 배너 영역 (검색창 밑 ~ 표제어 선택 바 위) */
+    .hook-banner-wrap {
+      margin-bottom: 16px;
+    }
+
+    .hook-banner-btn {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #F3C64F;
+      border-radius: var(--radius-lg);
+      padding: 15px 22px;
+      background: linear-gradient(120deg, #00311D 0%, #0A5C3B 42%, #B87D14 78%, #E5A93B 100%);
+      color: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      box-shadow: 0 8px 22px rgba(184, 125, 20, 0.24), 0 3px 10px rgba(0, 49, 29, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .hook-banner-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.28) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-22deg);
+      animation: bannerShine 4.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes bannerShine {
+      0%, 55% { left: -75%; }
+      100% { left: 135%; }
+    }
+
+    .hook-banner-btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 28px rgba(184, 125, 20, 0.32), 0 4px 12px rgba(0, 49, 29, 0.22);
+    }
+
+    .hook-banner-btn:active {
+      transform: translateY(0);
+    }
+
+    .hook-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 1;
+    }
+
+    .hook-sparkle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFF3C4;
+      color: #5C3A00;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    .hook-banner-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    }
+
+    .hook-banner-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .hook-count-pill {
+      background: rgba(0, 0, 0, 0.30);
+      border: 1px solid rgba(255, 243, 196, 0.5);
+      color: #FFF7D6;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hook-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s ease;
+    }
+
+    .hook-banner-btn[aria-expanded="true"] .hook-arrow {
+      transform: rotate(180deg);
+      background: #FFF3C4;
+      color: #5C3A00;
+    }
+
+    /* 배너 클릭 시 열리는 구어체 스타트 사례 드로어 */
+    .hook-drawer {
+      display: none;
+      margin-top: 8px;
+      background: #FFFDF7;
+      border: 1.5px solid #E8C772;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(184, 125, 20, 0.12);
+    }
+
+    .hook-drawer.open {
+      display: block;
+      animation: drawerFade 0.18s ease-out;
+    }
+
+    @keyframes drawerFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hook-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed #E4C982;
+      font-size: 13px;
+      font-weight: 700;
+      color: #6B4A08;
+    }
+
+    .hook-close-btn {
+      background: #FFF3C4;
+      color: #6B4A08;
+      border: 1px solid #E4C982;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hook-close-btn:hover {
+      background: #F3C64F;
+      color: #3D2800;
+    }
+
+    .hook-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .hook-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 1px solid #EFE0B8;
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 14px;
+      transition: border-color 0.15s;
+    }
+
+    .hook-row:hover {
+      border-color: #D4A12A;
+    }
+
+    .hook-row-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hook-num {
+      flex-shrink: 0;
+      background: #FFF3C4;
+      color: #7A5200;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hook-sentence {
+      color: var(--text-main);
+      font-weight: 500;
+      word-break: keep-all;
+    }
+
+    .hook-empty {
+      text-align: center;
+      padding: 22px 12px;
+      font-size: 13.5px;
+      color: #7A5E22;
     }
 
     /* 한 줄 컴팩트 표제어 선택 바 */
@@ -439,6 +673,11 @@
       border-color: #B4CDC2;
     }
 
+    details.acc-item.synonyms {
+      background: #F4FAF7;
+      border-color: #CBE0D6;
+    }
+
     details.acc-item.warn {
       background: var(--warn-bg);
       border-color: var(--warn-border);
@@ -520,6 +759,42 @@
 
     details.acc-item.warn .acc-body {
       border-top-color: rgba(196, 130, 14, 0.24);
+    }
+
+    /* 유사어휘 칩 리스트 */
+    .synonym-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .synonym-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #B7D3C6;
+      color: var(--primary);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 1px 3px rgba(0, 70, 42, 0.05);
+    }
+
+    .synonym-tag:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .synonym-empty {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
     }
 
     .line-list {
@@ -659,7 +934,30 @@
         margin-top: 12px;
       }
 
-      /* 모바일 한 줄 어휘 선택 바 최적화 */
+      .hook-banner-btn {
+        padding: 13px 14px;
+        border-radius: 12px;
+      }
+
+      .hook-banner-title {
+        font-size: 14.5px;
+      }
+
+      .hook-drawer {
+        padding: 13px 12px;
+        border-radius: 12px;
+      }
+
+      .hook-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .hook-row .copy-btn {
+        align-self: flex-end;
+      }
+
       .selector-bar {
         padding: 8px 10px;
         gap: 6px;
@@ -746,7 +1044,7 @@
 
       <div class="controls-bar">
         <div class="search-box">
-          <input type="text" id="search-input" placeholder="표제어, 정의, 다의어, 관찰 단서, 예문 키워드 검색..." />
+          <input type="text" id="search-input" placeholder="표제어, 정의, 다의어, 유사어휘, 관찰 단서, 예문 검색..." />
           <button type="button" class="clear-btn" id="clear-search" title="검색어 지우기">✕</button>
         </div>
         <div class="sort-toggle">
@@ -758,6 +1056,36 @@
   </header>
 
   <main>
+    <!-- 최상단 배너 버튼: 인상적인 첫 줄, 구어체 스타트 사례 모음 -->
+    <section class="hook-banner-wrap" aria-label="구어체 스타트 사례 모음">
+      <button
+        type="button"
+        class="hook-banner-btn"
+        id="hook-banner-btn"
+        aria-expanded="false"
+        onclick="toggleHookDrawer()"
+      >
+        <span class="hook-banner-left">
+          <span class="hook-sparkle-badge">✨ 첫 문장 훅(Hook)</span>
+          <span class="hook-banner-title">인상적인 첫 줄, 구어체 스타트 사례 모음</span>
+        </span>
+        <span class="hook-banner-right">
+          <span class="hook-count-pill" id="hook-count-pill">불러오는 중...</span>
+          <span class="hook-arrow">▼</span>
+        </span>
+      </button>
+
+      <div class="hook-drawer" id="hook-drawer">
+        <div class="hook-drawer-header">
+          <span>시선을 사로잡는 도입부 첫 문장 사례 (문장당 한 줄 보기 · 복사 가능)</span>
+          <button type="button" class="hook-close-btn" onclick="toggleHookDrawer(false)">닫기 ✕</button>
+        </div>
+        <div class="hook-list" id="hook-list-container">
+          <div class="hook-empty">사례 목록을 불러오는 중입니다...</div>
+        </div>
+      </div>
+    </section>
+
     <!-- 한 줄 어휘 선택 바 (드롭다운 스크롤 선택 + 전체 보기 전환) -->
     <section class="selector-bar" aria-label="어휘 선택">
       <span class="selector-label">표제어 선택</span>
@@ -780,21 +1108,25 @@
   </footer>
 
   <script>
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRcbQH2odf7Zdldp-EBe3dmtFme1q0rxYRDFCWQYGpIPc6CA7G0oCJVQvAww0itl2lM6TUu38qlmLiF/pub?gid=0&single=true&output=csv";
+    // 시트1: 표제어 상세 해설 (8열: A연번, B표제어, C정의, D다의어, E유사어휘, F주의사항, G추가사항, H예문)
+    const SHEET1_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRcbQH2odf7Zdldp-EBe3dmtFme1q0rxYRDFCWQYGpIPc6CA7G0oCJVQvAww0itl2lM6TUu38qlmLiF/pub?gid=0&single=true&output=csv";
+    // 시트2: 추가 예문 (A열: 문장, B열: 태깅된 역량명칭 쉼표 구분)
+    const SHEET2_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRcbQH2odf7Zdldp-EBe3dmtFme1q0rxYRDFCWQYGpIPc6CA7G0oCJVQvAww0itl2lM6TUu38qlmLiF/pub?gid=1540102804&single=true&output=csv";
+    // 시트3: 인상적인 첫 줄, 구어체 스타트 사례 모음 (A열: 연번, B열: 문장)
+    const SHEET3_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRcbQH2odf7Zdldp-EBe3dmtFme1q0rxYRDFCWQYGpIPc6CA7G0oCJVQvAww0itl2lM6TUu38qlmLiF/pub?gid=950405443&single=true&output=csv";
 
     let allItems = [];
-    let selectedNum = null; // null이면 전체 보기, 숫자면 해당 연번만 메인에 표시
-    let sortMode = "num";   // 'num' | 'alpha'
+    let hookStarters = [];
+    let selectedNum = null;
+    let sortMode = "num";
     let searchQuery = "";
 
-    // 오늘 날짜 문자열 (한국 표준시 기준 YYYY-MM-DD)
     function getKSTDateKey() {
       const now = new Date();
       const kstTime = new Date(now.getTime() + (9 * 60 * 60 * 1000));
       return kstTime.toISOString().slice(0, 10);
     }
 
-    // 실제 동작하는 오늘 접속자 & 누적 접속자 카운터
     async function updateVisitorCounters() {
       const todayEl = document.getElementById("today-count");
       const totalEl = document.getElementById("total-count");
@@ -803,14 +1135,12 @@
       const visitedFlagKey = `visited_${siteKey}_${dateKey}`;
       const alreadyCountedToday = localStorage.getItem(visitedFlagKey) === "true";
 
-      // 로컬 캐시값 먼저 즉시 반영 (체감 대기 시간 0초)
       const cachedTotal = Number(localStorage.getItem(`${siteKey}_total`) || 0);
       const cachedToday = Number(localStorage.getItem(`${siteKey}_today_${dateKey}`) || 0);
       if (cachedTotal > 0) totalEl.textContent = cachedTotal.toLocaleString("ko-KR");
       if (cachedToday > 0) todayEl.textContent = cachedToday.toLocaleString("ko-KR");
 
       try {
-        // countapi.xyz 엔드포인트: 첫 방문 시 /hit 으로 1 증가, 당일 재방문 시 /get 으로 현재 값만 조회
         const action = alreadyCountedToday ? "get" : "hit";
         const [totalRes, todayRes] = await Promise.all([
           fetch(`https://api.countapi.xyz/${action}/${siteKey}/total`),
@@ -832,7 +1162,6 @@
         }
         throw new Error("countapi.xyz unavailable");
       } catch (e1) {
-        // 백업 카운터 API (counterapi.dev) 시도
         try {
           const suffix = alreadyCountedToday ? "" : "/up";
           const [totalRes2, todayRes2] = await Promise.all([
@@ -853,7 +1182,6 @@
             return;
           }
         } catch (e2) {
-          // 두 외부 API가 모두 네트워크 정책상 차단된 경우 로컬 카운터 유지
           const nextTotal = cachedTotal + (alreadyCountedToday ? 0 : 1) || 1;
           const nextToday = cachedToday + (alreadyCountedToday ? 0 : 1) || 1;
           totalEl.textContent = nextTotal.toLocaleString("ko-KR");
@@ -865,7 +1193,6 @@
       }
     }
 
-    // RFC 4180 호환 CSV 파서 (셀 내 줄바꿈 및 큰따옴표 처리)
     function parseCSV(text) {
       const rows = [];
       let row = [];
@@ -923,6 +1250,14 @@
         .map(line => line.replace(/^[•·\-]\s*/, ""));
     }
 
+    function splitSynonyms(raw) {
+      if (!raw) return [];
+      return raw
+        .split(/[\r\n,，/·•]+/)
+        .map(word => word.trim())
+        .filter(word => word.length > 0);
+    }
+
     function escapeHTML(str) {
       return str
         .replace(/&/g, "&amp;")
@@ -941,38 +1276,146 @@
       return escapeHTML(line);
     }
 
-    function parseExampleLine(line) {
+    function parseSheet1ExampleLine(line) {
       const match = line.match(/^\[([^\]]+)\]\s*(.+)$/);
       if (match) {
         const context = match[1].trim();
         const sentence = match[2].trim().replace(/^"(.*)"$/, "$1");
         return { context, sentence };
       }
-      return { context: "활용 예시", sentence: line.replace(/^"(.*)"$/, "$1") };
+      return { context: null, sentence: line.replace(/^"(.*)"$/, "$1") };
+    }
+
+    function normalizeTag(name) {
+      return (name || "").replace(/\s+/g, "").trim();
+    }
+
+    // 배너 드로어 열기/닫기 토글
+    function toggleHookDrawer(forceState) {
+      const btn = document.getElementById("hook-banner-btn");
+      const drawer = document.getElementById("hook-drawer");
+      const isOpen = drawer.classList.contains("open");
+      const nextState = typeof forceState === "boolean" ? forceState : !isOpen;
+
+      drawer.classList.toggle("open", nextState);
+      btn.setAttribute("aria-expanded", String(nextState));
+    }
+
+    function renderHookStarters() {
+      const pillEl = document.getElementById("hook-count-pill");
+      const listEl = document.getElementById("hook-list-container");
+
+      pillEl.textContent = `${hookStarters.length}개 사례 보기`;
+
+      if (hookStarters.length === 0) {
+        listEl.innerHTML = `
+          <div class="hook-empty">
+            아직 등록된 구어체 스타트 문장이 없습니다. 시트(A열: 연번, B열: 문장)에 문장을 입력하면 자동으로 표시됩니다.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = hookStarters.map(item => {
+        const numLabel = String(item.num).padStart(2, "0");
+        const safeAttr = item.sentence.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `
+          <div class="hook-row">
+            <div class="hook-row-left">
+              <span class="hook-num">${numLabel}</span>
+              <span class="hook-sentence">${escapeHTML(item.sentence)}</span>
+            </div>
+            <button type="button" class="copy-btn" onclick="copySentence(this, '${safeAttr}')">문장 복사</button>
+          </div>
+        `;
+      }).join("");
     }
 
     async function loadSheetData() {
       const statusEl = document.getElementById("data-status");
       try {
-        const res = await fetch(CSV_URL);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const csvText = await res.text();
-        const parsed = parseCSV(csvText);
+        // 시트1, 시트2, 시트3 동시 호출
+        const [res1, res2, res3] = await Promise.all([
+          fetch(SHEET1_CSV_URL),
+          fetch(SHEET2_CSV_URL).catch(() => null),
+          fetch(SHEET3_CSV_URL).catch(() => null)
+        ]);
 
-        allItems = parsed
+        if (!res1.ok) throw new Error("HTTP " + res1.status);
+        const csvText1 = await res1.text();
+        const parsed1 = parseCSV(csvText1);
+
+        // 시트3 파싱: A(0)연번, B(1)문장
+        hookStarters = [];
+        if (res3 && res3.ok) {
+          const csvText3 = await res3.text();
+          const parsed3 = parseCSV(csvText3);
+          parsed3.slice(1).forEach((r, idx) => {
+            const sentence = (r[1] || "").trim().replace(/^"(.*)"$/, "$1");
+            if (!sentence) return;
+            hookStarters.push({
+              num: parseInt(r[0], 10) || (idx + 1),
+              sentence
+            });
+          });
+        }
+        renderHookStarters();
+
+        // 시트2 파싱: A(0)문장, B(1)태깅된 역량명칭
+        const extraExamplesMap = new Map();
+        let extraRowCount = 0;
+
+        if (res2 && res2.ok) {
+          const csvText2 = await res2.text();
+          const parsed2 = parseCSV(csvText2);
+
+          parsed2.slice(1).forEach(r => {
+            const sentence = (r[0] || "").trim().replace(/^"(.*)"$/, "$1");
+            const tagsRaw = (r[1] || "").trim();
+            if (!sentence || !tagsRaw) return;
+
+            extraRowCount++;
+            const tags = tagsRaw
+              .split(",")
+              .map(t => normalizeTag(t))
+              .filter(Boolean);
+
+            tags.forEach(normKey => {
+              if (!extraExamplesMap.has(normKey)) {
+                extraExamplesMap.set(normKey, []);
+              }
+              extraExamplesMap.get(normKey).push({
+                context: null,
+                sentence
+              });
+            });
+          });
+        }
+
+        // 시트1 파싱: A(0)연번, B(1)표제어, C(2)정의, D(3)다의어, E(4)유사어휘, F(5)주의사항, G(6)추가사항, H(7)예문
+        allItems = parsed1
           .slice(1)
           .filter(r => r.length >= 2 && r[1] && r[1].trim() !== "")
-          .map((r, idx) => ({
-            num: parseInt(r[0], 10) || (idx + 1),
-            title: (r[1] || "").trim(),
-            definition: (r[2] || "").trim(),
-            polysemy: splitLines(r[3]),
-            cautions: splitLines(r[4]),
-            extras: splitLines(r[5]),
-            examples: splitLines(r[6]).map(parseExampleLine)
-          }));
+          .map((r, idx) => {
+            const title = (r[1] || "").trim();
+            const baseExamples = splitLines(r[7]).map(parseSheet1ExampleLine);
+            const addedExamples = extraExamplesMap.get(normalizeTag(title)) || [];
 
-        statusEl.textContent = `시트 연동 완료 · 총 ${allItems.length}개 역량`;
+            return {
+              num: parseInt(r[0], 10) || (idx + 1),
+              title,
+              definition: (r[2] || "").trim(),
+              polysemy: splitLines(r[3]),
+              synonyms: splitSynonyms(r[4]),
+              cautions: splitLines(r[5]),
+              extras: splitLines(r[6]),
+              examples: [...baseExamples, ...addedExamples]
+            };
+          });
+
+        statusEl.textContent = extraRowCount > 0
+          ? `시트 연동 완료 · ${allItems.length}개 역량 (추가 예문 ${extraRowCount}건)`
+          : `시트 연동 완료 · 총 ${allItems.length}개 역량`;
         renderAll();
       } catch (err) {
         console.error(err);
@@ -1003,7 +1446,6 @@
       renderAll();
     }
 
-    // 드롭다운 선택 변경
     function onSelectVocab(val) {
       if (val === "all") {
         selectedNum = null;
@@ -1013,7 +1455,6 @@
       renderAll();
     }
 
-    // 전체 보기 / 1번 선택 토글 버튼
     function toggleViewAll() {
       const sorted = getSortedItems();
       if (selectedNum === null && sorted.length > 0) {
@@ -1024,7 +1465,6 @@
       renderAll();
     }
 
-    // 이전/다음 어휘 한 칸씩 이동 (◀ / ▶)
     function stepVocab(delta) {
       const sorted = getSortedItems();
       if (sorted.length === 0) return;
@@ -1039,7 +1479,6 @@
       renderAll();
     }
 
-    // 개별 카드 내 3개 아코디언 일괄 펼치기/접기
     function toggleCardDetails(btn, cardId) {
       const card = document.getElementById(cardId);
       if (!card) return;
@@ -1063,11 +1502,24 @@
       });
     }
 
+    function copyWordChip(btn, word) {
+      navigator.clipboard.writeText(word).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = `${word} ✓`;
+        btn.style.background = "var(--primary)";
+        btn.style.color = "#FFFFFF";
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.style.background = "";
+          btn.style.color = "";
+        }, 1000);
+      });
+    }
+
     function renderAll() {
       const sorted = getSortedItems();
       const q = searchQuery.toLowerCase();
 
-      // 1. 한 줄 드롭다운 셀렉트 박스 동기화
       const selectEl = document.getElementById("vocab-select");
       const viewAllBtn = document.getElementById("view-all-btn");
 
@@ -1089,7 +1541,6 @@
         viewAllBtn.textContent = "전체 보기";
       }
 
-      // 2. 필터링
       const filtered = sorted.filter(item => {
         if (selectedNum !== null && item.num !== selectedNum) return false;
         if (!q) return true;
@@ -1098,14 +1549,14 @@
           item.title,
           item.definition,
           ...item.polysemy,
+          ...item.synonyms,
           ...item.cautions,
           ...item.extras,
-          ...item.examples.map(e => `${e.context} ${e.sentence}`)
+          ...item.examples.map(e => `${e.context || ""} ${e.sentence}`)
         ].join(" ").toLowerCase();
         return blob.includes(q);
       });
 
-      // 3. 카드 렌더링
       const container = document.getElementById("cards-container");
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -1128,6 +1579,13 @@
           .map(line => `<li>${formatLabeledLine(line)}</li>`)
           .join("");
 
+        const synonymsHTML = item.synonyms.length > 0
+          ? `<div class="synonym-chips">${item.synonyms.map(word => {
+              const safeAttr = word.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+              return `<button type="button" class="synonym-tag" onclick="copyWordChip(this, '${safeAttr}')" title="클릭하여 어휘 복사">${escapeHTML(word)}</button>`;
+            }).join("")}</div>`
+          : `<p class="synonym-empty">등록된 유사어휘가 없습니다. 시트 E열에 단어를 입력하면 자동 반영됩니다.</p>`;
+
         const cautionHTML = item.cautions
           .map(line => {
             const isHighlight = line.startsWith("▶");
@@ -1142,11 +1600,13 @@
         const examplesHTML = item.examples
           .map(ex => {
             const safeAttr = ex.sentence.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+            const badgeHTML = ex.context
+              ? `<span class="ctx-badge">${escapeHTML(ex.context)}</span>`
+              : "";
             return `
               <div class="example-item">
                 <div class="example-text">
-                  <span class="ctx-badge">${escapeHTML(ex.context)}</span>
-                  <span>${escapeHTML(ex.sentence)}</span>
+                  ${badgeHTML}<span>${escapeHTML(ex.sentence)}</span>
                 </div>
                 <button type="button" class="copy-btn" onclick="copySentence(this, '${safeAttr}')">문장 복사</button>
               </div>
@@ -1177,12 +1637,25 @@
               </div>
             </div>
 
-            <!-- 하단: 펼치기/접기 정돈 영역 -->
+            <!-- 하단: 펼치기/접기 정돈 영역 (③~⑥번) -->
             <div class="accordion-stack">
+              <details class="acc-item synonyms" ${autoOpenAttr}>
+                <summary>
+                  <span class="summary-left">
+                    <span>③ 유사어휘 목록 (${item.synonyms.length}개)</span>
+                    <span class="summary-hint">(연관 표현 · 클릭 시 단어 복사)</span>
+                  </span>
+                  <span class="chevron">▼</span>
+                </summary>
+                <div class="acc-body">
+                  ${synonymsHTML}
+                </div>
+              </details>
+
               <details class="acc-item warn" ${autoOpenAttr}>
                 <summary>
                   <span class="summary-left">
-                    <span>③ 주의사항 및 핵심 강조 포인트</span>
+                    <span>④ 주의사항 및 핵심 강조 포인트</span>
                     <span class="summary-hint">(오해하기 쉬운 지점 · 핵심 포인트)</span>
                   </span>
                   <span class="chevron">▼</span>
@@ -1195,7 +1668,7 @@
               <details class="acc-item extra" ${autoOpenAttr}>
                 <summary>
                   <span class="summary-left">
-                    <span>④ 현장 적용 추가사항</span>
+                    <span>⑤ 현장 적용 추가사항</span>
                     <span class="summary-hint">(대표 질문 · 연결 역량 · 관찰 단서)</span>
                   </span>
                   <span class="chevron">▼</span>
@@ -1208,8 +1681,8 @@
               <details class="acc-item examples" ${autoOpenAttr}>
                 <summary>
                   <span class="summary-left">
-                    <span>⑤ 문장 구사 예시 (${item.examples.length}개)</span>
-                    <span class="summary-hint">(생기부 · 관찰 기록 예문 및 복사)</span>
+                    <span>⑥ 문장 구사 예시 (${item.examples.length}개)</span>
+                    <span class="summary-hint">(기재 및 관찰 기록 예문 · 문장 복사)</span>
                   </span>
                   <span class="chevron">▼</span>
                 </summary>
@@ -1223,7 +1696,6 @@
       }).join("");
     }
 
-    // 검색 입력 이벤트
     const searchInput = document.getElementById("search-input");
     const clearBtn = document.getElementById("clear-search");
 
@@ -1231,7 +1703,7 @@
       searchQuery = e.target.value.trim();
       clearBtn.style.display = searchQuery ? "block" : "none";
       if (searchQuery && selectedNum !== null) {
-        selectedNum = null; // 키워드 검색 시 전체 범위에서 찾도록 자동 해제
+        selectedNum = null;
       }
       renderAll();
     });

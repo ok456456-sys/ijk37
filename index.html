@@ -1178,7 +1178,7 @@
     Google Sheets CSV 실시간 연동 · 핵심역량 어휘사전
   </footer>
 
-  <script>
+ <script>
     // 시트1: 표제어 상세 해설 (8열: A연번, B표제어, C정의, D다의어, E유사어휘, F주의사항, G추가사항, H예문)
     const SHEET1_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRcbQH2odf7Zdldp-EBe3dmtFme1q0rxYRDFCWQYGpIPc6CA7G0oCJVQvAww0itl2lM6TUu38qlmLiF/pub?gid=0&single=true&output=csv";
     // 시트2: 추가 예문 (A열: 문장, B열: 태깅된 역량명칭 쉼표 구분)
@@ -1191,6 +1191,16 @@
     let selectedNum = null;
     let sortMode = "num";
     let searchQuery = "";
+
+    // 배열 무작위 셔플 (Fisher-Yates 알고리즘)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
     function getKSTDateKey() {
       const now = new Date();
@@ -1367,6 +1377,12 @@
       const isOpen = drawer.classList.contains("open");
       const nextState = typeof forceState === "boolean" ? forceState : !isOpen;
 
+      // 구어체 모음을 열 때마다 배열을 랜덤으로 섞어서 렌더링
+      if (nextState && hookStarters.length > 0) {
+        hookStarters = shuffleArray(hookStarters);
+        renderHookStarters();
+      }
+
       drawer.classList.toggle("open", nextState);
       btn.setAttribute("aria-expanded", String(nextState));
     }
@@ -1398,6 +1414,36 @@
       }).join("");
     }
 
+    function buildExamplesHTML(examples) {
+      return shuffleArray(examples)
+        .map(ex => {
+          const safeAttr = ex.sentence.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          const badgeHTML = ex.context
+            ? `<span class="ctx-badge">${escapeHTML(ex.context)}</span>`
+            : "";
+          return `
+            <div class="example-item">
+              <div class="example-text">
+                ${badgeHTML}<span>${escapeHTML(ex.sentence)}</span>
+              </div>
+              <button type="button" class="copy-btn" onclick="copySentence(this, '${safeAttr}')">문장 복사</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // 예문 아코디언을 열 때마다 예문 순서를 랜덤으로 재구성
+    function onToggleExamples(detailsEl, itemNum) {
+      if (!detailsEl.open) return;
+      const item = allItems.find(entry => entry.num === itemNum);
+      if (!item) return;
+      const listContainer = detailsEl.querySelector(".examples-list");
+      if (listContainer) {
+        listContainer.innerHTML = buildExamplesHTML(item.examples);
+      }
+    }
+
     async function loadSheetData() {
       const statusEl = document.getElementById("data-status");
       try {
@@ -1423,6 +1469,7 @@
               sentence
             });
           });
+          hookStarters = shuffleArray(hookStarters);
         }
         renderHookStarters();
 
@@ -1472,7 +1519,7 @@
               synonyms: splitSynonyms(r[4]),
               cautions: splitLines(r[5]),
               extras: splitLines(r[6]),
-              examples: [...baseExamples, ...addedExamples]
+              examples: shuffleArray([...baseExamples, ...addedExamples])
             };
           });
 
@@ -1660,22 +1707,7 @@
           .map(line => `<li>${formatLabeledLine(line)}</li>`)
           .join("");
 
-        const examplesHTML = item.examples
-          .map(ex => {
-            const safeAttr = ex.sentence.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-            const badgeHTML = ex.context
-              ? `<span class="ctx-badge">${escapeHTML(ex.context)}</span>`
-              : "";
-            return `
-              <div class="example-item">
-                <div class="example-text">
-                  ${badgeHTML}<span>${escapeHTML(ex.sentence)}</span>
-                </div>
-                <button type="button" class="copy-btn" onclick="copySentence(this, '${safeAttr}')">문장 복사</button>
-              </div>
-            `;
-          })
-          .join("");
+        const examplesHTML = buildExamplesHTML(item.examples);
 
         return `
           <article class="entry-card" id="${cardId}">
@@ -1741,7 +1773,7 @@
                 </div>
               </details>
 
-              <details class="acc-item examples" ${autoOpenAttr}>
+              <details class="acc-item examples" ${autoOpenAttr} ontoggle="onToggleExamples(this, ${item.num})">
                 <summary>
                   <span class="summary-left">
                     <span>⑥ 문장 구사 예시 (${item.examples.length}개)</span>
